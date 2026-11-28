@@ -20,7 +20,7 @@ avec le [banc d'essai synthétique](incident-ai-review.md#reproducible-synthetic
 
 ## Vérifier les données avant l'envoi
 
-Depuis le dépôt d’une version 2.0.0 ou ultérieure (version actuelle : 2.0.3) :
+Depuis le dépôt d’une version 2.0.0 ou ultérieure (version actuelle : 2.1.0) :
 
 ```sh
 python3 -m venv .venv
@@ -177,7 +177,7 @@ aucun basculement ni nouvel appel automatique n'est effectué.
 ## Parcours web facultatif
 
 Utiliser des images **agent et interface** de même version, 2.0.0 ou ultérieure
-(version actuelle : 2.0.3), qui contiennent cette fonction. Configurer les trois
+(version actuelle : 2.1.0), qui contiennent cette fonction. Configurer les trois
 options dans `serve:` (ou leurs équivalents CLI avec des tirets) :
 
 ```yaml
@@ -258,9 +258,8 @@ Utiliser `--language fr` ou `--language en` avec `monit-docker explain` (anglais
 par défaut). Le formulaire de connexion, la barre du compte et la fenêtre IA
 partagent une préférence mémorisée. La langue du navigateur sert de choix initial,
 avec repli en anglais. Les textes de connexion et d’IA utilisent i18next hébergé
-localement et des catalogues séparés. La version de développement étend cette
-préférence au tableau de bord et au journal : voir le [guide web](ui-fr.md).
-La version publiée 2.0.3 traduit uniquement la connexion et l’assistance IA.
+localement et des catalogues séparés. Depuis la 2.1.0, cette
+préférence couvre aussi le tableau de bord et le journal : voir le [guide web](ui-fr.md).
 
 Les requêtes JSON d’aperçu et d’explication acceptent `language` (`fr` ou `en`).
 L’aperçu est en anglais si ce champ est absent. L’explication reprend la langue de

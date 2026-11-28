@@ -10,6 +10,9 @@ const CONFIG = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
 const PHASE = process.argv[3];
 const TIMEOUT = 90000;
 const ACTION_COOLDOWN_MS = 1100;
+// The published proxy allows 10 requests/second with a burst of 20.
+// Independent browser contexts and reloads must not share an artificial burst.
+const PROXY_BURST_RECOVERY_MS = 2500;
 const PRIVATE_PATHS = ['/metrics', '/healthz', '/readyz'];
 const PROTECTED_PATHS = ['/', '/app.js', '/app.css', '/v1/status'];
 const VIEWPORTS = [{width: 1440, height: 1100}, {width: 390, height: 844}];
@@ -80,6 +83,7 @@ async function main() {
   const browser = await chromium.launch({headless: true});
   try {
     for (const viewport of VIEWPORTS) {
+      await delay(PROXY_BURST_RECOVERY_MS);
       const mobile = viewport.width < 720;
       const context = await browser.newContext({viewport, isMobile: mobile, hasTouch: mobile,
         ignoreHTTPSErrors: true,
@@ -137,6 +141,7 @@ async function main() {
         assert.match(await page.locator('#page-title').textContent(), /Une vue claire/);
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
         await page.screenshot({path: path.join(CONFIG.output, `${PHASE}-fr-${mobile ? 'mobile' : 'desktop'}.png`), fullPage: true});
+        await delay(PROXY_BURST_RECOVERY_MS);
         await page.reload();
         await page.waitForFunction(() => document.querySelector('#web-language')?.value === 'fr');
         assert.equal(await page.locator('html').getAttribute('lang'), 'fr');

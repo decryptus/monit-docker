@@ -1,9 +1,8 @@
 # Interface web : français et anglais
 
-Dans la version de développement, le tableau de bord, les commandes des conteneurs,
+Depuis la 2.1.0, le tableau de bord, les commandes des conteneurs,
 le journal, ses filtres, les confirmations et les libellés d’accessibilité partagent
-les catalogues i18next de la connexion et de l’assistance IA. La version publiée
-2.0.3 traduit uniquement la connexion et l’assistance IA.
+les catalogues i18next de la connexion et de l’assistance IA.
 
 Le sélecteur de l’en-tête reste accessible dans la démo sans compte. La langue du
 navigateur détermine le choix initial, avec repli en anglais. Votre choix explicite
