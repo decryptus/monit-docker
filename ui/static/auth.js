@@ -90,6 +90,7 @@ window.MonitAuth = (() => {
     dialog.append(branding, form); dialog.lang = text.language; document.body.append(dialog); dialog.showModal();
   }
   function account(identity) {
+    document.querySelector('.topbar > .auth-language')?.remove();
     const container = element('div'); container.className = 'auth-account';
     const name = element('span', identity.username);
     const logout = translated('button', 'logout');

@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const http = require('node:http');
 const root = path.resolve(__dirname, '../static');
+const output = path.resolve(process.env.UI_SCREENSHOTS || 'ui/test-results');
 const catalogs = Object.fromEntries(['en','fr'].map(lang => [lang, JSON.parse(fs.readFileSync(path.join(root, `locales/ai-${lang}.json`)))]));
 function flatten(value, prefix = '') {
   return Object.fromEntries(Object.entries(value).flatMap(([key,item]) => typeof item === 'string' ? [[prefix+key,item]] : Object.entries(flatten(item,prefix+key+'.'))));
@@ -45,6 +46,8 @@ async function main() {
       assert.match(await page.locator('#errors').textContent(),/2 échecs/);
       assert.match(await page.locator('.container-row').textContent(),/original-container.*En cours.*Santé : sain/s);
       assert.match(await page.locator('.metric-value').first().textContent(),/1,5/);
+      fs.mkdirSync(output,{recursive:true});
+      await page.screenshot({path:path.join(output,`overview-fr-${width}.png`),fullPage:true});
       await page.locator('[data-action=restart]').click();
       await page.locator('#web-language').evaluate(e=>window.MonitAIText.select('en'));
       assert.match(await page.locator('#confirm-title').textContent(),/Restart container/);
@@ -63,6 +66,7 @@ async function main() {
       assert.equal(await page.locator('#log-filters select[name=result]').inputValue(),'succeeded');
       assert.match(await page.locator('#active-log-filters').textContent(),/Résultat.*Réussi/);
       assert.match(await page.locator('.log-reason').textContent(),/original_raw_reason/);
+      await page.screenshot({path:path.join(output,`journal-fr-${width}.png`),fullPage:true});
       assert.equal(mutations,0);
       assert.deepEqual(errors,[]);
       await page.close();
@@ -73,6 +77,12 @@ async function main() {
     assert.equal(await page.evaluate(()=>window.MonitAIText.language),'en');
     assert.equal(await page.evaluate(()=>window.MonitAIText.t(['missing.key','auth.language'])),catalogs.en.auth.language);
     await page.close();
+    const fallback=await browser.newPage({locale:'fr-FR'});
+    await fallback.route('**/locales/ai-fr.json',route=>route.fulfill({status:503}));
+    await fallback.goto(`http://127.0.0.1:${server.address().port}/logs`);
+    await fallback.waitForFunction(()=>window.MonitAIText?.available);
+    assert.equal(await fallback.locator('html').getAttribute('lang'),'en');
+    await fallback.close();
     console.log(`Localization: ${Object.keys(en).length} matching keys; desktop/mobile FR/EN, persistence, filters, raw data and zero mutations passed.`);
   } finally { await browser.close(); server.close(); }
 }

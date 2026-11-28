@@ -287,7 +287,11 @@
     "duration": "Durée : {{value}} ms",
     "page": "Page {{value}}",
     "action_more": "{{count}} événements d’action chargés. Choisissez Charger les événements antérieurs pour poursuivre.",
+    "action_more_one": "{{count}} événement d’action chargé. Choisissez Charger les événements antérieurs pour poursuivre.",
+    "action_more_other": "{{count}} événements d’action chargés. Choisissez Charger les événements antérieurs pour poursuivre.",
     "action_end": "{{count}} événements d’action chargés. Fin de l’historique conservé pour cet instantané.",
+    "action_end_one": "{{count}} événement d’action chargé. Fin de l’historique conservé pour cet instantané.",
+    "action_end_other": "{{count}} événements d’action chargés. Fin de l’historique conservé pour cet instantané.",
     "event_title": "{{action}} · {{state}}"
   },
   "states": {

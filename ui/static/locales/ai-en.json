@@ -287,7 +287,11 @@
     "duration": "Duration: {{value}} ms",
     "page": "Page {{value}}",
     "action_more": "{{count}} action events loaded. Choose Load older events to search earlier history.",
+    "action_more_one": "{{count}} action event loaded. Choose Load older events to search earlier history.",
+    "action_more_other": "{{count}} action events loaded. Choose Load older events to search earlier history.",
     "action_end": "{{count}} action events loaded. End of retained history for this snapshot.",
+    "action_end_one": "{{count}} action event loaded. End of retained history for this snapshot.",
+    "action_end_other": "{{count}} action events loaded. End of retained history for this snapshot.",
     "event_title": "{{action}} {{state}}"
   },
   "states": {

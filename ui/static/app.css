@@ -104,3 +104,13 @@ select:focus-visible {outline:3px solid #369cff;outline-offset:3px}
 }
 
 #agent-version{display:inline-block;margin-left:8px;padding:3px 6px;border:1px solid #c6daf7;border-radius:4px;font-size:10px;letter-spacing:0;text-transform:none;overflow-wrap:anywhere}#agent-version[hidden]{display:none}
+
+/* Language and account controls wrap without hiding navigation on small screens. */
+.topbar {flex-wrap:wrap;height:auto;min-height:80px;gap:10px 16px;padding-top:12px;padding-bottom:12px}
+.topbar>.auth-language {color:#d4e5fc}
+.topbar>.auth-language select {color:#142d4e}
+@media(max-width:720px) {
+ .topbar {height:auto;min-height:66px;padding-top:10px;padding-bottom:10px}
+ .topbar>.auth-language>span {position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+ .auth-account {flex-wrap:wrap;max-width:100%}
+}
