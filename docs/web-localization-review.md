@@ -31,4 +31,6 @@ The release pipeline changes are repository-specific orchestration. DWho,
 HTTPdis and Sonicprobe continue to supply their existing application roles;
 no shared capability or dependency is introduced. Copyright metadata retains
 2019–2026 and the original author. Docker build contexts use explicit allow-lists.
-The demo and website remain on 2.0.3 pending the final Deploy/SI rollout.
+Stable 2.1.0 passed published-image acceptance in run 46182253904. The demo
+remains on 2.0.3 because the rollout failed its disk-space prerequisite; the
+Deploy/SI upgrade remains pending. Website documentation is updated separately.
