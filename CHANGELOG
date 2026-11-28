@@ -1,3 +1,11 @@
+monit-docker (2.1.0) stable; urgency=medium
+
+  * Deliver the complete French/English web dashboard and journal.
+  * Preserve language selection, journal filters and original operational data.
+  * Localize dates, numbers, dialogs, errors and accessibility on desktop/mobile.
+
+ -- Adrien Delle Cave <pypi@doowan.net>  Sat, 28 Nov 2026 21:00:00 +0100
+
 monit-docker (2.1.0rc1) unstable; urgency=medium
 
   * Complete the French/English web dashboard, journal and action translations.

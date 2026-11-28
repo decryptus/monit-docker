@@ -72,7 +72,7 @@ Sur Linux amd64, installer Git, Docker Engine, son plugin Compose v2 avec
 `up --wait` et curl. Pour le tableau de bord, prévoir Python 3 et OpenSSL.
 
 ```sh
-git clone --branch v2.0.3 --depth 1 https://github.com/decryptus/monit-docker.git
+git clone --branch v2.1.0 --depth 1 https://github.com/decryptus/monit-docker.git
 cd monit-docker
 ./install.sh
 ```
@@ -162,7 +162,7 @@ Le tableau de bord affiche la version de l’agent reçue dans
 intégrée lors de sa construction. Aucun numéro ne provient de la configuration
 Nginx. Le numéro est masqué avec un ancien agent ou une connexion perdue.
 
-Les images de l’agent et de l’UI sont fixées à **2.0.3**. Pour une évolution,
+Les images de l’agent et de l’UI sont fixées à **2.1.0**. Pour une évolution,
 choisir des versions correspondantes, préserver la configuration et les données,
 puis utiliser `pull` et `up -d --wait` avec la même liste de fichiers. Un simple
 `pull` ne remplace pas les conteneurs en cours d’exécution.
