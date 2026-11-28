@@ -12,7 +12,7 @@ RUN apk add --no-cache cargo curl-dev gcc libffi-dev musl-dev python3-dev py3-pi
 RUN python3 -m venv "${VIRTUAL_ENV}"
 
 WORKDIR /opt/monit-docker-src
-COPY requirements.txt setup.py setup.yml pyproject.toml README.md ./
+COPY requirements.txt setup.py setup.yml pyproject.toml README.md LICENSE ./
 COPY bin/ ./bin/
 COPY monit_docker/ ./monit_docker/
 # setup.py imports yaml while preparing package metadata.

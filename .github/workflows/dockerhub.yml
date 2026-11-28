@@ -39,6 +39,13 @@ jobs:
         with:
           node-version: '22'
       - run: docker build --build-arg UI_VERSION="$(cat VERSION)" -t monit-docker-ui:test ui
+      - name: Check shipped UI contents and license notices
+        run: |
+          docker run --rm --entrypoint sh monit-docker-ui:test -ec '
+            test -s /usr/share/nginx/html/LICENSE
+            test -s /usr/share/nginx/html/vendor/i18next.LICENSE
+            find /usr/share/nginx/html -type f | sort
+            test -z "$(find /usr/share/nginx/html -name AGENTS.md -o -name Dockerfile -o -name test*.py -o -name *.cjs)"'
       - name: Install agent dependencies for proxy integration tests
         run: python -m pip install -r requirements.txt
       - name: Test real Nginx authentication and action proxy
@@ -161,6 +168,15 @@ jobs:
           docker run --rm --entrypoint sh -v "$PWD/tests:/test/tests:ro" -v "$PWD/.github/scripts:/test/scripts:ro" -w /test monit-docker:test -c 'mkdir -p /test/bin; ln -s "$(command -v monit-docker)" /test/bin/monit-docker; python -m unittest discover -s tests -v'
           docker run --rm --entrypoint python -e EXPECTED_VERSION="$(cat VERSION)" monit-docker:test -c 'import os; from importlib.metadata import version; assert version("monit-docker") == os.environ["EXPECTED_VERSION"]'
           docker run --rm --entrypoint monit-docker monit-docker:test --help
+      - name: Check installed application contents and license
+        run: |
+          docker run --rm --entrypoint python monit-docker:test -c '
+          from importlib.metadata import distribution
+          d = distribution("monit-docker")
+          files = list(d.files)
+          assert any(p.name == "LICENSE" and d.locate_file(p).is_file() for p in files)
+          assert not any(set(p.parts) & {"tests", "docs", ".github"} or p.name in {"AGENTS.md", "Dockerfile"} for p in files)
+          print("\n".join(map(str, files)))'
       - name: Check runtime packages and run the legacy cron command
         run: |
           docker run --rm --entrypoint sh monit-docker:test -ec '
