@@ -39,6 +39,13 @@ jobs:
         with:
           node-version: '22'
       - run: docker build --build-arg UI_VERSION="$(cat VERSION)" -t monit-docker-ui:test ui
+      - name: Check shipped UI contents and license notices
+        run: |
+          docker run --rm --entrypoint sh monit-docker-ui:test -ec '
+            test -s /usr/share/nginx/html/LICENSE
+            test -s /usr/share/nginx/html/vendor/i18next.LICENSE
+            find /usr/share/nginx/html -type f | sort
+            test -z "$(find /usr/share/nginx/html -name AGENTS.md -o -name Dockerfile -o -name test*.py -o -name *.cjs)"'
       - name: Install agent dependencies for proxy integration tests
         run: python -m pip install -r requirements.txt
       - name: Test real Nginx authentication and action proxy
@@ -143,7 +150,7 @@ jobs:
         env:
           TAG: ${{ github.ref_name }}
         run: |
-          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo 'Expected vX.Y.Z'; exit 1; }
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(rc[1-9][0-9]*)?$ ]] || { echo 'Expected vX.Y.Z or vX.Y.ZrcN'; exit 1; }
           test "${TAG#v}" = "$(cat VERSION)"
           test "${TAG#v}" = "$(cat RELEASE)"
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
@@ -161,6 +168,15 @@ jobs:
           docker run --rm --entrypoint sh -v "$PWD/tests:/test/tests:ro" -v "$PWD/.github/scripts:/test/scripts:ro" -w /test monit-docker:test -c 'mkdir -p /test/bin; ln -s "$(command -v monit-docker)" /test/bin/monit-docker; python -m unittest discover -s tests -v'
           docker run --rm --entrypoint python -e EXPECTED_VERSION="$(cat VERSION)" monit-docker:test -c 'import os; from importlib.metadata import version; assert version("monit-docker") == os.environ["EXPECTED_VERSION"]'
           docker run --rm --entrypoint monit-docker monit-docker:test --help
+      - name: Check installed application contents and license
+        run: |
+          docker run --rm --entrypoint python monit-docker:test -c '
+          from importlib.metadata import distribution
+          d = distribution("monit-docker")
+          files = list(d.files)
+          assert any(p.name == "LICENSE" and d.locate_file(p).is_file() for p in files)
+          assert not any(set(p.parts) & {"tests", "docs", ".github"} or p.name in {"AGENTS.md", "Dockerfile"} for p in files)
+          print("\n".join(map(str, files)))'
       - name: Check runtime packages and run the legacy cron command
         run: |
           docker run --rm --entrypoint sh monit-docker:test -ec '
@@ -196,6 +212,8 @@ jobs:
       packages: write
     outputs:
       publish: ${{ steps.release.outputs.publish }}
+      prerelease: ${{ steps.release.outputs.prerelease }}
+      version: ${{ steps.release.outputs.version }}
     concurrency:
       group: monit-docker-release
       cancel-in-progress: false
@@ -300,9 +318,16 @@ jobs:
         with:
           skip-existing: true
 
+  published-acceptance:
+    needs: publish
+    if: github.event_name == 'push' && needs.publish.outputs.publish == 'true'
+    uses: ./.github/workflows/ui-acceptance.yml
+    with:
+      release: ${{ needs.publish.outputs.version }}
+
   github-release:
     name: Publish GitHub release notes
-    needs: [publish, pypi]
+    needs: [publish, pypi, published-acceptance]
     if: github.event_name == 'push' && needs.publish.outputs.publish == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -320,10 +345,11 @@ jobs:
           test "$version" = "$(cat RELEASE)"
           notes="docs/release-$version.md"
           test -s "$notes"
+          flags=(--latest)
+          if [[ "$version" == *rc* ]]; then flags=(--prerelease --latest=false); fi
           if gh release view "v$version" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release edit "v$version" --repo "$GITHUB_REPOSITORY" \
-              --title "monit-docker $version" --notes-file "$notes" --latest
+            echo "Release already exists; preserving its published notes."
           else
             gh release create "v$version" --repo "$GITHUB_REPOSITORY" \
-              --verify-tag --title "monit-docker $version" --notes-file "$notes" --latest
+              --verify-tag --title "monit-docker $version" --notes-file "$notes" "${flags[@]}"
           fi

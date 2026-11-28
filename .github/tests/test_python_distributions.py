@@ -48,10 +48,19 @@ class DistributionTests(unittest.TestCase):
                     distributions.check_distributions(self.root)
                 target.write_text(original)
 
-    def test_rejects_prerelease_version(self):
-        (self.root / 'VERSION').write_text('1.2.3rc1')
-        with self.assertRaisesRegex(ValueError, 'VERSION must be X.Y.Z'):
-            distributions.check_distributions(self.root)
+    def test_accepts_matching_candidate_distributions(self):
+        for name in ('VERSION', 'RELEASE', 'monit_docker/__init__.py'):
+            path = self.root / name
+            path.write_text(path.read_text().replace('1.2.3', '1.2.3rc1'))
+        self.write_archives(wheel_version='1.2.3rc1', source_version='1.2.3rc1')
+        self.assertEqual(distributions.check_distributions(self.root), '1.2.3rc1')
+
+    def test_rejects_noncanonical_candidates(self):
+        for version in ('1.2.3rc0', '1.2.3rc01', '1.2.3dev1'):
+            with self.subTest(version=version):
+                (self.root / 'VERSION').write_text(version)
+                with self.assertRaisesRegex(ValueError, 'VERSION must be'):
+                    distributions.check_distributions(self.root)
 
     def test_rejects_obsolete_or_missing_python_requirement(self):
         for requirement in ('>=2.7', '>=3.7', ''):

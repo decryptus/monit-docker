@@ -7,7 +7,7 @@ LABEL org.opencontainers.image.title="monit-docker-ui" \
       org.opencontainers.image.description="Optional lightweight monit-docker interface with an authenticated TLS proxy"
 
 COPY static/ /usr/share/nginx/html/
-RUN printf '%s' "$UI_VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' \
+RUN printf '%s' "$UI_VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(rc[1-9][0-9]*)?$' \
     && sed -i "s/name=\"monit-ui-version\" content=\"\"/name=\"monit-ui-version\" content=\"$UI_VERSION\"/" /usr/share/nginx/html/index.html
 COPY nginx/default.conf /etc/nginx/conf.d/default.conf
 COPY nginx/proxy.conf /etc/nginx/monit-proxy.conf

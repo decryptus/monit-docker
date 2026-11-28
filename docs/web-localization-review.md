@@ -19,7 +19,16 @@ desktop/mobile language changes, persisted selection, confirmation text, journal
 filters and unchanged raw values. Language switching submits no action requests.
 Existing browser/authentication/incident/journal suites remain mandatory.
 
-Delivery is source-only pending review and release qualification. Package/image
-versions, Compose pins, website captures and the deployed demo remain on their
-published release. Updating those surfaces belongs to the approved release and
-Deploy/SI workflow. This change does not claim a stable publication.
+Implementation PR #162 is merged and all five browser suites passed in CI.
+Candidate 2.1.0rc1 uses the same application code with release metadata and
+candidate-capable packaging. Publication consumes the tested CI image archives
+and Python distributions. A separate post-publication job pulls the published
+images, records their registry digests and exercises real Docker operations plus
+FR/EN desktop/mobile selection and persistence. Stable publication must follow
+successful qualification of those exact images and review of the final build.
+
+The release pipeline changes are repository-specific orchestration. DWho,
+HTTPdis and Sonicprobe continue to supply their existing application roles;
+no shared capability or dependency is introduced. Copyright metadata retains
+2019–2026 and the original author. Docker build contexts use explicit allow-lists.
+The demo and website remain on 2.0.3 pending the final Deploy/SI rollout.

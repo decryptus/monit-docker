@@ -1,5 +1,5 @@
 include requirements.txt setup.yml VERSION RELEASE
-recursive-include examples *.json *.yaml *.yml *.sh *.py *.txt Dockerfile
+recursive-include examples *.json *.yaml *.yml *.sh *.py *.txt
 prune examples/monitoring/notifications.local
 prune examples/ui/secrets.local
 prune ui
@@ -18,3 +18,5 @@ global-exclude __pycache__ *.py[cod]
 
 # GitHub social metadata is not a runtime package asset.
 prune assets/brand/social
+
+exclude examples/monitoring/*.test.yml

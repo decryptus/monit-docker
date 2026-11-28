@@ -8,10 +8,15 @@ on:
       - 'ui/tests/release.cjs'
       - 'examples/ui/**'
       - 'docs/ui.md'
+  workflow_call:
+    inputs:
+      release:
+        type: string
+        required: true
   workflow_dispatch:
     inputs:
       release:
-        description: 'Published agent and UI version (X.Y.Z)'
+        description: 'Published agent and UI version (X.Y.Z or X.Y.ZrcN)'
         required: true
         default: '2.0.0'
 

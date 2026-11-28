@@ -38,7 +38,7 @@ class ReleaseSelectionTests(unittest.TestCase):
         return dict(line.split("=", 1) for line in output.read_text().splitlines())
 
     def test_missing_tag_is_selected(self):
-        self.assertEqual(self.select(), dict(tag="v0.0.51", create="true", publish="true"))
+        self.assertEqual(self.select(), dict(version="0.0.51", prerelease="false", tag="v0.0.51", create="true", publish="true"))
         self.assertEqual(self.git("tag"), "")  # Selection itself never writes a tag.
 
     def test_same_commit_can_retry(self):
@@ -63,7 +63,7 @@ class ReleaseSelectionTests(unittest.TestCase):
 
     def test_manual_tag_publishes_without_creation(self):
         self.assertEqual(self.select("refs/tags/v0.0.51"),
-                         dict(tag="v0.0.51", create="false", publish="true"))
+                         dict(version="0.0.51", prerelease="false", tag="v0.0.51", create="false", publish="true"))
 
     def test_wrong_manual_tag_fails(self):
         self.select("refs/tags/v0.0.52", success=False)
@@ -74,6 +74,19 @@ class ReleaseSelectionTests(unittest.TestCase):
     def test_mismatched_release_fails(self):
         (self.root / "RELEASE").write_text("0.0.52\n")
         self.select(success=False)
+
+    def test_candidate_uses_prerelease_channel(self):
+        for name in ('VERSION', 'RELEASE'):
+            (self.root / name).write_text('2.1.0rc1\n')
+        self.assertEqual(self.select(), dict(version="2.1.0rc1", prerelease="true", tag="v2.1.0rc1",
+                                             create="true", publish="true"))
+
+    def test_noncanonical_candidates_fail(self):
+        for version in ('2.1.0rc0', '2.1.0rc01', '2.1.0rc', '2.1.0dev1', '2.1.0-rc1'):
+            with self.subTest(version=version):
+                for name in ('VERSION', 'RELEASE'):
+                    (self.root / name).write_text(version)
+                self.select(success=False)
 
     def test_invalid_version_fails(self):
         (self.root / "VERSION").write_text("not-a-version\n")
