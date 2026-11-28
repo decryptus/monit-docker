@@ -1,59 +1,60 @@
-<!doctype html>
+<!DOCTYPE html>
+
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
-  <meta name="monit-ui-version" content="">
-  <title>monit-docker · Overview</title>
-  <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="/app.css">
-  <script src="/vendor/i18next.min.js" defer></script><script src="/ai-i18n.js" defer></script><script src="/auth.js" defer></script>
-  <script src="/app.js" defer></script>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light" name="color-scheme"/>
+<meta name="monit-ui-version" content="">
+<title data-ui-text="web.monit_docker_overview">monit-docker · Overview</title>
+<link href="data:," rel="icon"/>
+<link href="/app.css" rel="stylesheet"/>
+<script defer="" src="/vendor/i18next.min.js"></script><script defer="" src="/ai-i18n.js"></script><script defer="" src="/auth.js"></script>
+<script defer="" src="/app.js"></script>
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="/" aria-label="monit-docker overview"><span class="brand-mark" aria-hidden="true">m.</span>monit-docker<span class="edition">Community</span></a>
-    <nav class="view-nav" aria-label="Views"><a href="/logs" id="journal-link" hidden>Journal</a></nav>
-    <span class="connection" id="connection" role="status">Connecting…</span>
-  </header>
-  <main>
-    <section class="intro" aria-labelledby="page-title">
-      <div><p class="eyebrow">HOST OVERVIEW <span id="agent-version" hidden></span></p><h1 id="page-title">A clear view of your containers.</h1><p class="subtitle">Current health, resource usage and essential controls.</p></div>
-      <div class="refresh"><button id="refresh" type="button">Refresh now</button><label><input id="auto" type="checkbox" checked> Auto-refresh · 5s</label></div>
-    </section>
-    <div id="notice" class="notice" role="status">Waiting for the agent’s first response.</div>
-    <section class="summary" aria-label="Monitoring summary">
-      <article><span class="card-label">Monitored containers</span><strong id="total">—</strong><span id="container-summary">Waiting for fresh data</span></article>
-      <article><span class="card-label">Collection</span><strong class="word" id="collection">Connecting</strong><span id="collected-at">No response yet</span></article>
-      <article><span class="card-label">Completed cycles</span><strong id="cycles">—</strong><span id="errors">Since agent startup</span></article>
-      <article><span class="card-label">Rule actions executed</span><strong id="executed">—</strong><span id="rule-summary">Since agent startup</span></article>
-    </section>
-    <section class="containers" aria-labelledby="containers-title">
-      <div class="section-heading"><div><h2 id="containers-title">Containers <span id="shown" class="count">0</span></h2><p id="snapshot-caption">Latest completed collection</p></div><label class="search"><span class="sr-only">Filter containers by name, ID or status</span><input id="search" type="search" placeholder="Filter containers…" autocomplete="off"></label></div>
-      <div class="table-heading" aria-hidden="true"><span>Container</span><span>Status</span><span>CPU</span><span>Memory</span><span>Controls</span></div>
-      <div id="containers"></div>
-      <p id="empty" class="empty">Waiting for fresh measurements…</p>
-      <p class="section-note" id="mode">Read-only access. No action can be triggered from this page.</p>
-    </section>
-    <section class="activity" aria-labelledby="activity-title" hidden>
-      <div class="section-heading"><div><h2 id="activity-title">Manual activity</h2><p>Up to 32 recent requests · cleared when the agent restarts</p></div></div>
-      <ol id="activity"></ol><p id="no-activity" class="empty">No manual actions in this session.</p>
-    </section>
-    <footer><span>monit-docker <span class="footer-dot">/</span> Lightweight monitoring</span><span>Live snapshots · historical charts stay in Grafana</span></footer>
-  </main>
-  <dialog id="confirm" aria-labelledby="confirm-title" aria-describedby="confirm-description confirm-note">
-    <form method="dialog"><p class="eyebrow">CONTAINER ACTION</p><h2 id="confirm-title">Confirm action</h2><p id="confirm-description"></p><p id="confirm-note" class="dialog-note"></p><div class="dialog-buttons"><button value="cancel">Cancel</button><button id="confirm-action" value="confirm" class="primary">Confirm</button></div></form>
-  </dialog>
-  <dialog id="ai-dialog" aria-labelledby="ai-title">
-    <p class="eyebrow" data-ai-text="eyebrow">INCIDENT ASSISTANCE</p><h2 id="ai-title" data-ai-text="title">Explain this container</h2>
-    <p data-ai-text="intro">Review the exact filtered observations before requesting an explanation. Your configured provider may charge for the request. No commands are executed.</p>
-    <label class="ai-language"><span data-ai-text="language">Explanation language</span><select id="ai-language"><option value="en" lang="en">English</option><option value="fr" lang="fr">Français</option></select></label>
-    <p id="ai-state" role="status"></p>
-    <div id="ai-results"></div>
-    <details id="ai-evidence"><summary data-ai-text="observations">Observations sent to the model</summary><pre id="ai-context"></pre></details>
-    <div class="dialog-buttons"><button id="ai-close" type="button" data-ai-text="close">Close</button><button id="ai-preview" type="button" data-ai-text="refresh">Refresh preview</button><button id="ai-explain" type="button" class="primary" disabled data-ai-text="request">Request explanation</button></div>
-  </dialog>
-  <noscript><p class="notice">JavaScript is required to read the agent API. No external scripts are loaded.</p></noscript>
+<header class="topbar">
+<a aria-label="monit-docker overview" class="brand" data-ui-aria-label="web.monit_docker_overview" href="/"><span aria-hidden="true" class="brand-mark">m.</span>monit-docker<span class="edition">Community</span></a>
+<nav aria-label="Views" class="view-nav" data-ui-aria-label="web.views"><a data-ui-text="web.journal" hidden="" href="/logs" id="journal-link">Journal</a></nav>
+<span class="connection" data-ui-text="web.connecting" id="connection" role="status">Connecting…</span>
+</header>
+<main>
+<section aria-labelledby="page-title" class="intro">
+<div><p class="eyebrow"><span data-ui-text="web.host_overview">HOST OVERVIEW</span><span hidden="" id="agent-version"></span></p><h1 data-ui-text="web.a_clear_view_of_your_containers" id="page-title">A clear view of your containers.</h1><p class="subtitle" data-ui-text="web.current_health_resource_usage_and_essential_controls">Current health, resource usage and essential controls.</p></div>
+<div class="refresh"><button data-ui-text="web.refresh_now" id="refresh" type="button">Refresh now</button><label><input checked="" id="auto" type="checkbox"/><span data-ui-text="web.auto_refresh_5s">Auto-refresh · 5s</span></label></div>
+</section>
+<div class="notice" data-ui-text="web.waiting_for_the_agent_s_first_response" id="notice" role="status">Waiting for the agent’s first response.</div>
+<section aria-label="Monitoring summary" class="summary" data-ui-aria-label="web.monitoring_summary">
+<article><span class="card-label" data-ui-text="web.monitored_containers">Monitored containers</span><strong id="total">—</strong><span data-ui-text="web.waiting_for_fresh_data" id="container-summary">Waiting for fresh data</span></article>
+<article><span class="card-label" data-ui-text="web.collection">Collection</span><strong class="word" data-ui-text="web.connecting" id="collection">Connecting</strong><span data-ui-text="web.no_response_yet" id="collected-at">No response yet</span></article>
+<article><span class="card-label" data-ui-text="web.completed_cycles">Completed cycles</span><strong id="cycles">—</strong><span data-ui-text="web.since_agent_startup" id="errors">Since agent startup</span></article>
+<article><span class="card-label" data-ui-text="web.rule_actions_executed">Rule actions executed</span><strong id="executed">—</strong><span data-ui-text="web.since_agent_startup" id="rule-summary">Since agent startup</span></article>
+</section>
+<section aria-labelledby="containers-title" class="containers">
+<div class="section-heading"><div><h2 id="containers-title"><span data-ui-text="web.containers">Containers</span><span class="count" id="shown">0</span></h2><p data-ui-text="web.latest_completed_collection" id="snapshot-caption">Latest completed collection</p></div><label class="search"><span class="sr-only" data-ui-text="web.filter_containers_by_name_id_or_status">Filter containers by name, ID or status</span><input autocomplete="off" data-ui-placeholder="web.filter_containers" id="search" placeholder="Filter containers…" type="search"/></label></div>
+<div aria-hidden="true" class="table-heading"><span data-ui-text="web.container">Container</span><span data-ui-text="web.status">Status</span><span data-ui-text="web.cpu">CPU</span><span data-ui-text="web.memory">Memory</span><span data-ui-text="web.controls">Controls</span></div>
+<div id="containers"></div>
+<p class="empty" data-ui-text="web.waiting_for_fresh_measurements" id="empty">Waiting for fresh measurements…</p>
+<p class="section-note" data-ui-text="web.read_only_access_no_action_can_be_triggered_from_this_page" id="mode">Read-only access. No action can be triggered from this page.</p>
+</section>
+<section aria-labelledby="activity-title" class="activity" hidden="">
+<div class="section-heading"><div><h2 data-ui-text="web.manual_activity" id="activity-title">Manual activity</h2><p data-ui-text="web.up_to_32_recent_requests_cleared_when_the_agent_restarts">Up to 32 recent requests · cleared when the agent restarts</p></div></div>
+<ol id="activity"></ol><p class="empty" data-ui-text="web.no_manual_actions_in_this_session" id="no-activity">No manual actions in this session.</p>
+</section>
+<footer><span>monit-docker <span class="footer-dot">/</span><span data-ui-text="web.lightweight_monitoring">Lightweight monitoring</span></span><span data-ui-text="web.live_snapshots_historical_charts_stay_in_grafana">Live snapshots · historical charts stay in Grafana</span></footer>
+</main>
+<dialog aria-describedby="confirm-description confirm-note" aria-labelledby="confirm-title" id="confirm">
+<form method="dialog"><p class="eyebrow" data-ui-text="web.container_action">CONTAINER ACTION</p><h2 data-ui-text="web.confirm_action" id="confirm-title">Confirm action</h2><p id="confirm-description"></p><p class="dialog-note" id="confirm-note"></p><div class="dialog-buttons"><button data-ui-text="web.cancel" value="cancel">Cancel</button><button class="primary" data-ui-text="web.confirm" id="confirm-action" value="confirm">Confirm</button></div></form>
+</dialog>
+<dialog aria-labelledby="ai-title" id="ai-dialog">
+<p class="eyebrow" data-ai-text="eyebrow">INCIDENT ASSISTANCE</p><h2 data-ai-text="title" id="ai-title">Explain this container</h2>
+<p data-ai-text="intro">Review the exact filtered observations before requesting an explanation. Your configured provider may charge for the request. No commands are executed.</p>
+<label class="ai-language"><span data-ai-text="language">Explanation language</span><select id="ai-language"><option lang="en" value="en">English</option><option lang="fr" value="fr">Français</option></select></label>
+<p id="ai-state" role="status"></p>
+<div id="ai-results"></div>
+<details id="ai-evidence"><summary data-ai-text="observations">Observations sent to the model</summary><pre id="ai-context"></pre></details>
+<div class="dialog-buttons"><button data-ai-text="close" id="ai-close" type="button">Close</button><button data-ai-text="refresh" id="ai-preview" type="button">Refresh preview</button><button class="primary" data-ai-text="request" disabled="" id="ai-explain" type="button">Request explanation</button></div>
+</dialog>
+<noscript><p class="notice" data-ui-text="web.javascript_is_required_to_read_the_agent_api_no_external_scripts_are_loaded">JavaScript is required to read the agent API. No external scripts are loaded.</p></noscript>
 </body>
 </html>

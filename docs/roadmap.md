@@ -40,6 +40,13 @@ listed as a future milestone. See [2.0.0](release-2.0.0.md),
 
 ### Immediate priority: finish the bilingual web interface
 
+Development update, 28 November 2026: dashboard and journal catalogs, localized
+actions/statuses/errors, persistent public language selection and locale formatting
+are implemented in source. The dedicated browser test covers catalog/interpolation
+parity, FR/EN desktop/mobile switching, persistence, journal filters and absence of
+action submissions on language changes. Full existing browser CI and publication
+remain separate gates. No 2.0.3 artifact or live demo has changed.
+
 This is the maintainer's first development priority. Reuse self-hosted i18next
 and separate FR/EN catalogs throughout the dashboard; do not introduce inline
 translations or language conditionals.

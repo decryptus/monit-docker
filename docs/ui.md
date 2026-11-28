@@ -1,5 +1,20 @@
 # Optional lightweight interface
 
+## French and English (development version)
+
+The dashboard, container controls, journal, filters, confirmations and accessible
+labels share the existing self-hosted i18next catalogs with sign-in and incident
+assistance. Choose French or English in the header, including in the anonymous
+demo. The initial language follows the browser, with English fallback. An explicit
+selection persists across navigation and reloads. Dates and numbers follow this
+selection; dates still use the browser's local timezone.
+
+Changing language preserves journal filters and never submits an action. Original
+container names, identifiers, raw event details and exports remain unchanged.
+Historical charts remain in the separately configured Grafana interface.
+This describes the development source; published 2.0.3 only localizes sign-in and
+incident assistance. [Guide français](ui-fr.md).
+
 For a minimal installation from the repository root, use the
 [Compose quickstart](compose-quickstart.md#add-the-web-ui). The standalone example
 below remains available for the advanced UI overlays.

@@ -41,6 +41,7 @@ For installation and the command reference, see the
    mobile-accounts
    mobile-accounts-fr
    ui
+   ui-fr
    compose
    metrics
    alerts

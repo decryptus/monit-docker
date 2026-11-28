@@ -85,7 +85,7 @@ async function main() {
     assert.equal(await page.locator('.restart-budget:visible').count(), 4);
     assert.equal(await page.locator('.restart-budget').nth(1).textContent(), 'Auto restarts: 3/3 · blocked');
     assert.match(await page.locator('#rule-summary').textContent(), /2 restart limit/);
-    assert.match(await page.locator('.runtime-checks').nth(0).textContent(), /PIDs: 8\/10.*80.0%.*1 OOM.*3 starts/);
+    assert.match(await page.locator('.runtime-checks').nth(0).textContent(), /PIDs: 8.*limit 10.*80.0%.*1 OOM.*3 starts/);
     assert.equal(await page.locator('.runtime-checks').nth(1).textContent(), 'Event history incomplete');
     assert.equal(await page.locator('.runtime-checks:visible').count(), 2);
     assert.equal(await page.locator('.container-row button:visible').count(), 10);
@@ -186,7 +186,7 @@ async function main() {
     state.containers = [];
     state.failed_action = {action: 'restart', container_name: 'api-service'};
     await page.evaluate(() => refresh());
-    assert.match(await page.locator('#notice').textContent(), /restart failed on api-service/);
+    assert.match(await page.locator('#notice').textContent(), /Restart failed on api-service/);
     assert.match(await page.locator('#snapshot-caption').textContent(), /Historical snapshot.*read only/);
     assert.equal(await page.locator('.container-row').count(), previous.length);
     assert.equal(await page.locator('.container-row button:visible').count(), 0);

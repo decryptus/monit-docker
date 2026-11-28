@@ -258,7 +258,9 @@ Utiliser `--language fr` ou `--language en` avec `monit-docker explain` (anglais
 par défaut). Le formulaire de connexion, la barre du compte et la fenêtre IA
 partagent une préférence mémorisée. La langue du navigateur sert de choix initial,
 avec repli en anglais. Les textes de connexion et d’IA utilisent i18next hébergé
-localement et des catalogues séparés ; les autres vues ne sont pas encore traduites.
+localement et des catalogues séparés. La version de développement étend cette
+préférence au tableau de bord et au journal : voir le [guide web](ui-fr.md).
+La version publiée 2.0.3 traduit uniquement la connexion et l’assistance IA.
 
 Les requêtes JSON d’aperçu et d’explication acceptent `language` (`fr` ou `en`).
 L’aperçu est en anglais si ce champ est absent. L’explication reprend la langue de
