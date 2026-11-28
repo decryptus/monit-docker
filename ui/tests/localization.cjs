@@ -66,6 +66,12 @@ async function main() {
       assert.equal(await page.locator('#log-filters select[name=result]').inputValue(),'succeeded');
       assert.match(await page.locator('#active-log-filters').textContent(),/Résultat.*Réussi/);
       assert.match(await page.locator('.log-reason').textContent(),/original_raw_reason/);
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+      if (width<720) {
+        const title=await page.locator('.log-event h3').boundingBox();
+        const details=await page.locator('.log-event summary').boundingBox();
+        assert.ok(details.y >= title.y + title.height, 'journal details must not overlap the translated title');
+      }
       await page.screenshot({path:path.join(output,`journal-fr-${width}.png`),fullPage:true});
       assert.equal(mutations,0);
       assert.deepEqual(errors,[]);
