@@ -1,6 +1,25 @@
 # Roadmap and validation record
 
-## Version reporting — 27 November 2026
+## Bilingual web release — 28 November 2026
+
+**2.1.0 is published** on PyPI, Docker Hub, GHCR and GitHub. The full regression,
+package/image content, proxy, browser and upgrade checks passed, followed by
+acceptance against the exact published stable images, without rebuilding:
+[publication and qualification](https://github.com/decryptus/monit-docker/actions/runs/46182253904).
+The final build is equivalent to the qualified 2.1.0rc1 application except for
+version metadata; the test harness also paces reloads to respect proxy limits.
+
+The live demo remains on agent/UI **2.0.3**. Its attempted UI rollout was refused
+before replacement because the deployment disk-space prerequisite was not met.
+The release is available to install; live rollout is still pending through the
+existing Deploy/SI procedure. Accounts, sessions and data remain unchanged.
+
+The requested alternating white/light-blue container rows are a follow-up source
+change, including visible-row alternation after filtering and mobile cards.
+They are not part of the immutable 2.1.0 images and await the next patch release.
+No new dependency or shared-library capability is involved: this is UI styling.
+
+## Previous version reporting — 27 November 2026
 
 Implemented for 2.0.3: the API reports the installed agent version and the
 UI displays it with independently embedded UI build metadata. CI verifies the
@@ -35,22 +54,19 @@ listed as a future milestone. See [2.0.0](release-2.0.0.md),
   accounts and a startup count warning for accounts without email identifiers.
 - Still unverified: real-model usefulness/provider compatibility and physical
   notification receipt. Automated tests do not establish these results.
-- Still incomplete: translation of the whole web dashboard. Authentication and
-  AI already have French/English catalogs; other views need the same treatment.
+- Completed in source on 28 November: the whole dashboard and journal now use
+  the existing French/English catalogs; see the 2.1 delivery record above.
 
-### Immediate priority: finish the bilingual web interface
+### Bilingual web interface implementation
 
-Development update, 28 November 2026: dashboard and journal catalogs, localized
-actions/statuses/errors, persistent public language selection and locale formatting
-are implemented in source. The dedicated browser test covers catalog/interpolation
-parity, FR/EN desktop/mobile switching, persistence, journal filters and absence of
-action submissions on language changes. All five browser suites passed and PR #162 is merged. Candidate 2.1.0rc1
-is prepared for publication and qualification against registry digests. Stable
-publication and live deployment remain pending; 2.0.3 is unchanged.
-
-This is the maintainer's first development priority. Reuse self-hosted i18next
-and separate FR/EN catalogs throughout the dashboard; do not introduce inline
-translations or language conditionals.
+Development completed on 28 November 2026 in PR #162. The dashboard, journal,
+actions, statuses, errors and accessibility text reuse self-hosted i18next with
+separate FR/EN catalogs, persisted public language selection and locale formatting.
+All five browser suites passed. Candidate 2.1.0rc1 was qualified against its exact
+published registry digests in [run 46182007497](https://github.com/decryptus/monit-docker/actions/runs/46182007497).
+The first scenario hit the unchanged proxy rate limit during artificial rapid
+reloads; the corrected harness paces browser contexts and reloads without
+weakening assertions. The candidate images were not rebuilt.
 
 - [x] Inventory remaining text in overview/detail views, filters, menus, charts,
   history, action dialogs, loading/empty/offline states and error messages.
@@ -61,8 +77,10 @@ translations or language conditionals.
   verify device-language selection and the documented fallback.
 - [x] Validate key parity and language switching on desktop and mobile browsers,
   including anonymous demo and authenticated workflows.
-- [ ] Update affected FR/EN guides/captures, then deliver matching agent/UI assets
-  through the existing release and deployment checks.
+- [x] Update affected FR/EN guides and qualify the published candidate images.
+- [x] Publish and qualify the stable 2.1.0 packages and images.
+- [ ] Complete the Deploy/SI rollout after restoring the disk-space prerequisite.
+- [ ] Publish the alternating-row follow-up in a separate immutable patch release.
 
 ### Next development priority: Docker Storage Monitor (proposed)
 
