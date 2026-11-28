@@ -44,8 +44,9 @@ Development update, 28 November 2026: dashboard and journal catalogs, localized
 actions/statuses/errors, persistent public language selection and locale formatting
 are implemented in source. The dedicated browser test covers catalog/interpolation
 parity, FR/EN desktop/mobile switching, persistence, journal filters and absence of
-action submissions on language changes. Full existing browser CI and publication
-remain separate gates. No 2.0.3 artifact or live demo has changed.
+action submissions on language changes. All five browser suites passed and PR #162 is merged. Candidate 2.1.0rc1
+is prepared for publication and qualification against registry digests. Stable
+publication and live deployment remain pending; 2.0.3 is unchanged.
 
 This is the maintainer's first development priority. Reuse self-hosted i18next
 and separate FR/EN catalogs throughout the dashboard; do not introduce inline

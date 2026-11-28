@@ -128,6 +128,23 @@ async function main() {
         assert.equal(await page.locator('#activity li[data-state="succeeded"]').count(), 3);
       }
       await page.screenshot({path: path.join(CONFIG.output, `${PHASE}-${mobile ? 'mobile' : 'desktop'}.png`), fullPage: true});
+      if (await page.locator('#web-language').count()) {
+        const before = inspectDemo();
+        const posts = [];
+        page.on('request', req => { if (req.method() === 'POST') posts.push(req.url()); });
+        await page.locator('#web-language').selectOption('fr');
+        await page.waitForFunction(() => document.documentElement.lang === 'fr');
+        assert.match(await page.locator('#page-title').textContent(), /Une vue claire/);
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+        await page.screenshot({path: path.join(CONFIG.output, `${PHASE}-fr-${mobile ? 'mobile' : 'desktop'}.png`), fullPage: true});
+        await page.reload();
+        await page.waitForFunction(() => document.querySelector('#web-language')?.value === 'fr');
+        assert.equal(await page.locator('html').getAttribute('lang'), 'fr');
+        await page.locator('#web-language').selectOption('en');
+        await page.waitForFunction(() => document.documentElement.lang === 'en');
+        assert.deepEqual(inspectDemo(), before);
+        assert.deepEqual(posts, []);
+      }
       assert.deepEqual(errors, []);
       await context.close();
     }

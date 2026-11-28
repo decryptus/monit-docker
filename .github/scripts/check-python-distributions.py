@@ -12,8 +12,8 @@ _REQUIRES_PYTHON = '>=3.10'
 def check_distributions(root):
     root = Path(root)
     version = (root / 'VERSION').read_text().strip()
-    if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', version):
-        raise ValueError('VERSION must be X.Y.Z')
+    if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+(?:rc[1-9][0-9]*)?', version):
+        raise ValueError('VERSION must be X.Y.Z or X.Y.ZrcN')
     if (root / 'RELEASE').read_text().strip() != version:
         raise ValueError('RELEASE must match VERSION')
     # Do not import application/build dependencies just to check the version.

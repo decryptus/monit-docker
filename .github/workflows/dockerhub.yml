@@ -143,7 +143,7 @@ jobs:
         env:
           TAG: ${{ github.ref_name }}
         run: |
-          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo 'Expected vX.Y.Z'; exit 1; }
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(rc[1-9][0-9]*)?$ ]] || { echo 'Expected vX.Y.Z or vX.Y.ZrcN'; exit 1; }
           test "${TAG#v}" = "$(cat VERSION)"
           test "${TAG#v}" = "$(cat RELEASE)"
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
@@ -196,6 +196,8 @@ jobs:
       packages: write
     outputs:
       publish: ${{ steps.release.outputs.publish }}
+      prerelease: ${{ steps.release.outputs.prerelease }}
+      version: ${{ steps.release.outputs.version }}
     concurrency:
       group: monit-docker-release
       cancel-in-progress: false
@@ -300,9 +302,16 @@ jobs:
         with:
           skip-existing: true
 
+  published-acceptance:
+    needs: publish
+    if: github.event_name == 'push' && needs.publish.outputs.publish == 'true'
+    uses: ./.github/workflows/ui-acceptance.yml
+    with:
+      release: ${{ needs.publish.outputs.version }}
+
   github-release:
     name: Publish GitHub release notes
-    needs: [publish, pypi]
+    needs: [publish, pypi, published-acceptance]
     if: github.event_name == 'push' && needs.publish.outputs.publish == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -320,10 +329,11 @@ jobs:
           test "$version" = "$(cat RELEASE)"
           notes="docs/release-$version.md"
           test -s "$notes"
+          flags=(--latest)
+          if [[ "$version" == *rc* ]]; then flags=(--prerelease --latest=false); fi
           if gh release view "v$version" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release edit "v$version" --repo "$GITHUB_REPOSITORY" \
-              --title "monit-docker $version" --notes-file "$notes" --latest
+            echo "Release already exists; preserving its published notes."
           else
             gh release create "v$version" --repo "$GITHUB_REPOSITORY" \
-              --verify-tag --title "monit-docker $version" --notes-file "$notes" --latest
+              --verify-tag --title "monit-docker $version" --notes-file "$notes" "${flags[@]}"
           fi

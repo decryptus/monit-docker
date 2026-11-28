@@ -23,7 +23,7 @@ from unittest.mock import patch
 
 _ROOT              = Path(__file__).resolve().parents[2]
 _COMPOSE_FILES     = ('compose.yaml', 'compose.actions.yaml', 'prepare.py')
-_RELEASE_PATTERN   = re.compile(r'[0-9]+\.[0-9]+\.[0-9]+')
+_RELEASE_PATTERN   = re.compile(r'[0-9]+\.[0-9]+\.[0-9]+(?:rc[1-9][0-9]*)?')
 _DEFAULT_RELEASE   = '2.0.0'
 _ORIGIN            = 'https://localhost:18443'
 _USERNAME          = 'demo'
@@ -80,7 +80,7 @@ def wait_for_proxy():
 def main():
     release = os.environ.get('MONIT_UI_RELEASE', _DEFAULT_RELEASE)
     if not _RELEASE_PATTERN.fullmatch(release):
-        raise ValueError('MONIT_UI_RELEASE must be X.Y.Z')
+        raise ValueError('MONIT_UI_RELEASE must be X.Y.Z or X.Y.ZrcN')
     output = Path(os.environ.get('UI_SCREENSHOTS', '/tmp/monit-ui-release-results')).resolve()
     output.mkdir(parents = True, exist_ok = True)
     project  = 'monit-ui-release-' + secrets.token_hex(4)

@@ -8,3 +8,12 @@
 /tests/ export-ignore
 /textual_tests/ export-ignore
 /assets/brand/social/ export-ignore
+/docs/ export-ignore
+/scripts/ export-ignore
+/debian/ export-ignore
+/Dockerfile export-ignore
+/ui/Dockerfile export-ignore
+/ui/.dockerignore export-ignore
+/ui/tests/ export-ignore
+/ui/branding/ export-ignore
+/examples/monitoring/*.test.yml export-ignore
