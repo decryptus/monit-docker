@@ -51,14 +51,14 @@ This is the maintainer's first development priority. Reuse self-hosted i18next
 and separate FR/EN catalogs throughout the dashboard; do not introduce inline
 translations or language conditionals.
 
-- [ ] Inventory remaining text in overview/detail views, filters, menus, charts,
+- [x] Inventory remaining text in overview/detail views, filters, menus, charts,
   history, action dialogs, loading/empty/offline states and error messages.
-- [ ] Translate user-facing labels, confirmations, validation and accessibility
+- [x] Translate user-facing labels, confirmations, validation and accessibility
   text with stable keys, pluralization, named interpolation and locale formatting.
   Preserve original workload identifiers, raw logs and API codes.
-- [ ] Preserve the language selected before login and across navigation/reload;
+- [x] Preserve the language selected before login and across navigation/reload;
   verify device-language selection and the documented fallback.
-- [ ] Validate key parity and language switching on desktop and mobile browsers,
+- [x] Validate key parity and language switching on desktop and mobile browsers,
   including anonymous demo and authenticated workflows.
 - [ ] Update affected FR/EN guides/captures, then deliver matching agent/UI assets
   through the existing release and deployment checks.

@@ -169,14 +169,14 @@ function eventRow(record, interactive = true) {
   row.append(details);
   return row;
 }
-function render() {
+function render(updateNotice = true) {
   const fragment = document.createDocumentFragment();
   for (const record of current.records) fragment.append(eventRow(record));
   $('log-events').replaceChildren(fragment);
   $('log-count').textContent = String(current.records.length);
   $('log-empty').hidden = current.records.length !== 0;
   $('log-page').textContent = W('page', {value: window.MonitAIText.number(pageIndex + 1)});
-  notice('log-notice', () => current.next_cursor
+  if (updateNotice) notice('log-notice', () => current.next_cursor
     ? current.records.length ? W('more_history_is_available_choose_older_events_to_continue') : W('no_matches_in_this_part_of_the_journal_choose_older_events_to_continue_searching')
     : current.records.length ? W('end_of_retained_history_for_these_filters') : W('no_matching_events_in_the_remaining_history'));
 }
@@ -314,7 +314,7 @@ $('export-csv').addEventListener('click', () => download('csv'));
 window.MonitAIText.ready.then(applyFilters);
 document.addEventListener('monit-language', () => {
   renderFilters();
-  if (current) render();
+  if (current) render(false);
   if (actionView) $('action-events').replaceChildren(...actionView.records.slice().reverse().map(record => eventRow(record, false)));
   for (const [id, renderNotice] of notices) $(id).textContent = renderNotice();
 });

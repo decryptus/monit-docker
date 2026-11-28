@@ -323,6 +323,7 @@ let incidentPending = false;
 let incidentGeneration = 0;
 function incidentBusy(value) {
   incidentPending = value;
+  document.querySelectorAll('#web-language, .auth-language select').forEach(select => { select.disabled = value; });
   $('ai-preview').disabled = value;
   $('ai-language').disabled = value;
   $('ai-explain').disabled = value || !incidentPreview;
