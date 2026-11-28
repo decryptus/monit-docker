@@ -1,25 +1,26 @@
 'use strict';
+var W = (key, values) => window.MonitAIText.t('web.' + key, values);
 
 // No external resources, HTML interpolation, credentials or Docker access.
 const $ = id => document.getElementById(id);
 const rows = new Map();
 const VERSION_PATTERN = /^[0-9]+\.[0-9]+\.[0-9]+(?:[a-zA-Z0-9.+-]+)?$/;
 const UI_VERSION = document.querySelector('meta[name="monit-ui-version"]')?.content;
-const labels = {start: 'Start', stop: 'Stop', restart: 'Restart', 'restart-reset': 'Rearm auto restarts', 'maintenance-15m': 'Maintenance 15 min', 'maintenance-1h': 'Maintenance 1 h', 'maintenance-off': 'Resume auto actions'};
-const HEALTH_LABELS = {
-  healthy: 'Health: healthy', unhealthy: 'Health: unhealthy',
-  starting: 'Health: starting', none: 'No healthcheck', unknown: 'Health: unknown'
-};
-const reasons = {
-  busy: 'Another action is queued or running.', not_ready: 'Fresh data is required.',
-  not_selected: 'The container is no longer selected.', state_changed: 'The container state changed.',
-  container_protected: 'Manual actions are blocked for this container. Automatic rules remain active.',
-  cooldown: 'The manual action cooldown has not elapsed.', expired: 'The queued request expired.',
-  no_restart_attempts: 'There are no automatic restart attempts to reset.',
-  execution_failed: 'Execution failed; inspect the agent logs.',
-  forbidden: 'The proxy action secret was rejected.', origin_rejected: 'The browser origin was rejected.',
-  invalid_request: 'The action request was invalid.', request_id_conflict: 'The request ID was already used.'
-};
+const labels = () => ({start: W('start'), stop: W('stop'), restart: W('restart'), 'restart-reset': W('rearm_auto_restarts'), 'maintenance-15m': W('maintenance_15_min'), 'maintenance-1h': W('maintenance_1_h'), 'maintenance-off': W('resume_auto_actions')});
+const HEALTH_LABELS = () => ({
+  healthy: W('health_healthy'), unhealthy: W('health_unhealthy'),
+  starting: W('health_starting'), none: W('no_healthcheck'), unknown: W('health_unknown')
+});
+const reasons = () => ({
+  busy: W('another_action_is_queued_or_running'), not_ready: W('fresh_data_is_required'),
+  not_selected: W('the_container_is_no_longer_selected'), state_changed: W('the_container_state_changed'),
+  container_protected: W('manual_actions_are_blocked_for_this_container_automatic_rules_remain_active'),
+  cooldown: W('the_manual_action_cooldown_has_not_elapsed'), expired: W('the_queued_request_expired'),
+  no_restart_attempts: W('there_are_no_automatic_restart_attempts_to_reset'),
+  execution_failed: W('execution_failed_inspect_the_agent_logs'),
+  forbidden: W('the_proxy_action_secret_was_rejected'), origin_rejected: W('the_browser_origin_was_rejected'),
+  invalid_request: W('the_action_request_was_invalid'), request_id_conflict: W('the_request_id_was_already_used')
+});
 let data = null;
 let connected = false;
 let loading = false;
@@ -27,7 +28,7 @@ let posting = false;
 let selected = null;
 let unresolved = null;
 let timer = null;
-let message = '';
+let message = () => '';
 let receivedAt = 0;
 
 function node(tag, className, text) {
@@ -36,17 +37,17 @@ function node(tag, className, text) {
   if (text !== undefined) element.textContent = text;
   return element;
 }
-function number(value) { return Number.isFinite(value) ? value.toLocaleString() : '—'; }
-function percent(value) { return Number.isFinite(value) ? `${value.toFixed(1)}%` : '—'; }
+function number(value) { return Number.isFinite(value) ? value.toLocaleString(window.MonitAIText.language) : '—'; }
+function percent(value) { return Number.isFinite(value) ? `${value.toLocaleString(window.MonitAIText.language, {minimumFractionDigits: 1, maximumFractionDigits: 1})}%` : '—'; }
 function bytes(value) {
   if (!Number.isFinite(value)) return '—';
   const units = ['B', 'KiB', 'MiB', 'GiB', 'TiB'];
   let unit = 0;
   while (value >= 1024 && unit < units.length - 1) { value /= 1024; unit++; }
-  return `${value.toFixed(unit ? 1 : 0)} ${units[unit]}`;
+  return `${value.toLocaleString(window.MonitAIText.language, {minimumFractionDigits: unit ? 1 : 0, maximumFractionDigits: unit ? 1 : 0})} ${units[unit]}`;
 }
 function date(value) {
-  return Number.isFinite(value) ? new Date(value * 1000).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', second: '2-digit'}) : '—';
+  return Number.isFinite(value) ? new Date(value * 1000).toLocaleTimeString(window.MonitAIText.language, {hour: '2-digit', minute: '2-digit', second: '2-digit'}) : '—';
 }
 function actions() { return data?.manual_actions || {enabled: false}; }
 function busy() { return (actions().recent || []).some(item => ['queued', 'running'].includes(item.status)); }
@@ -63,13 +64,13 @@ function hasRestartBudget(container) {
 }
 function runtimeSummary(container) {
   const parts = [];
-  if (container.maintenance_active) parts.push(`Maintenance until ${date(container.maintenance_until)} · automatic actions paused`);
+  if (container.maintenance_active) parts.push(W('maintenance_until', {time: date(container.maintenance_until)}));
   if (Number.isFinite(container.pids_current)) {
-    parts.push(`PIDs: ${number(container.pids_current)}${Number.isFinite(container.pids_limit) ? '/' + number(container.pids_limit) + ' · ' + percent(container.pids_percent) : ' · no configured limit'}`);
+    parts.push(W('pids', {current: number(container.pids_current), limit: Number.isFinite(container.pids_limit) ? number(container.pids_limit) : W('no_limit'), percent: percent(container.pids_percent)}));
   }
   if (Number.isFinite(container.event_window_seconds)) {
-    parts.push(container.event_history_complete === 0 ? 'Event history incomplete' :
-      `Last ${number(container.event_window_seconds)}s: ${number(container.oom_events)} OOM · ${number(container.starts_recent)} starts`);
+    parts.push(container.event_history_complete === 0 ? W('event_history_incomplete') :
+      W('recent_events', {seconds: number(container.event_window_seconds), oom: number(container.oom_events), starts: number(container.starts_recent)}));
   }
   return parts.join(' | ');
 }
@@ -87,26 +88,26 @@ function newRow(container) {
   const protection = node('span', 'protection');
   const lock = node('span', 'protection-lock');
   lock.setAttribute('aria-hidden', 'true');
-  protection.append(lock, node('span', '', 'Protected'));
-  protection.title = reasons.container_protected;
+  protection.append(lock, node('span', '', W('protected')));
+  protection.title = reasons().container_protected;
   statusCell.append(status, protection, health, restarts, runtime);
   const cpu = node('div', 'metric');
   const cpuValue = node('span', 'metric-value');
-  cpu.append(node('span', 'cell-label', 'CPU'), cpuValue, node('span', 'metric-detail', '100% = one CPU core'));
+  cpu.append(node('span', 'cell-label', W('cpu')), cpuValue, node('span', 'metric-detail', W('100_one_cpu_core')));
   const memory = node('div', 'metric');
   const memoryValue = node('span', 'metric-value');
   const memoryDetail = node('span', 'metric-detail');
-  memory.append(node('span', 'cell-label', 'Memory'), memoryValue, memoryDetail);
+  memory.append(node('span', 'cell-label', W('memory')), memoryValue, memoryDetail);
   const controls = node('div', 'controls');
   const buttons = {};
-  for (const action of Object.keys(labels)) {
-    const button = node('button', '', labels[action]);
+  for (const action of Object.keys(labels())) {
+    const button = node('button', '', labels()[action]);
     button.type = 'button'; button.dataset.action = action;
     button.addEventListener('click', () => confirmAction(container.id, action));
     buttons[action] = button; controls.append(button);
   }
-  const readonly = node('span', 'read-only', 'Read only');
-  const explain = node('button', '', 'Explain incident');
+  const readonly = node('span', 'read-only', W('read_only'));
+  const explain = node('button', '', W('explain_incident'));
   explain.type = 'button'; explain.className = 'ai-open';
   explain.addEventListener('click', () => openIncident(container.id));
   controls.append(readonly, explain);
@@ -120,8 +121,8 @@ function renderContainers() {
   const history = connected && !data.ready && data.last_complete_snapshot;
   const items = history ? history.containers : connected && data.ready ? data.containers : [];
   $('snapshot-caption').textContent = history
-    ? `Historical snapshot · ${new Date(history.collected_at * 1000).toLocaleString()} · read only`
-    : 'Latest completed collection';
+    ? W('historical', {time: new Date(history.collected_at * 1000).toLocaleString(window.MonitAIText.language)})
+    : W('latest_completed_collection');
   const ids = new Set(items.map(item => item.id));
   for (const [id, row] of rows) {
     if (!ids.has(id)) { row.article.remove(); rows.delete(id); }
@@ -133,41 +134,41 @@ function renderContainers() {
     row.name.textContent = container.name;
     row.id.textContent = container.id.slice(0, 12);
     row.id.title = container.id;
-    row.status.textContent = container.status;
+    row.status.textContent = window.MonitAIText.t('states.' + container.status, {defaultValue: container.status});
     row.status.dataset.state = container.status;
-    row.health.textContent = HEALTH_LABELS[container.health] || HEALTH_LABELS.unknown;
-    row.health.dataset.health = Object.hasOwn(HEALTH_LABELS, container.health) ? container.health : 'unknown';
+    row.health.textContent = HEALTH_LABELS()[container.health] || HEALTH_LABELS().unknown;
+    row.health.dataset.health = Object.hasOwn(HEALTH_LABELS(), container.health) ? container.health : 'unknown';
     row.restarts.hidden = !Number.isInteger(container.restart_limit);
     row.restarts.textContent = row.restarts.hidden ? '' :
-      `Auto restarts: ${number(container.restart_attempts)}/${number(container.restart_limit)}${container.restart_attempts >= container.restart_limit ? ' · blocked' : ''}`;
+      W('restart_budget', {attempts: number(container.restart_attempts), limit: number(container.restart_limit), state: W(container.restart_attempts >= container.restart_limit ? 'blocked' : 'available')});
     row.runtime.textContent = runtimeSummary(container);
     row.runtime.hidden = !row.runtime.textContent;
-    row.runtime.title = 'PIDs include threads. Starts include the initial start, manual actions and Docker restart policies. Event history is limited to the current Docker daemon buffer.';
+    row.runtime.title = W('pids_include_threads_starts_include_the_initial_start_manual_actions_and_docker_restart_policies_event_history_is_limited_to_the_current_docker_daemon_buffer');
     row.protection.hidden = !container.manual_actions_protected;
     row.cpuValue.textContent = percent(container.cpu_percent);
     row.memoryValue.textContent = bytes(container.mem_usage);
-    row.memoryDetail.textContent = `${percent(container.mem_percent)} · limit ${bytes(container.mem_limit)}`;
+    row.memoryDetail.textContent = W('memory_limit', {percent: percent(container.mem_percent), limit: bytes(container.mem_limit)});
     row.explain.hidden = !data?.ai_enabled;
     row.explain.disabled = !connected || !window.MonitAIText?.available;
     if (window.MonitAIText?.available) row.explain.textContent = window.MonitAIText.t('open');
-    row.explain.setAttribute('aria-label', `Explain incident for ${container.name}`);
+    row.explain.setAttribute('aria-label', W('explain_for', {name: container.name}));
     row.readonly.hidden = actions().enabled && !history;
     for (const [action, button] of Object.entries(row.buttons)) {
       button.hidden = Boolean(history) || !actions().enabled || !(actions().allowed_states?.[action] || []).includes(container.status)
         || (action === 'maintenance-off' && !container.maintenance_active)
         || (action === 'restart-reset' && !hasRestartBudget(container));
       button.disabled = !canAct(container, action);
-      button.title = container.manual_actions_protected ? reasons.container_protected : '';
-      button.setAttribute('aria-label', `${labels[action]} ${container.name}`);
+      button.title = container.manual_actions_protected ? reasons().container_protected : '';
+      button.setAttribute('aria-label', W('action_target', {action: labels()[action], name: container.name}));
     }
-    row.article.hidden = !`${container.name} ${container.id} ${container.status}`.toLowerCase().includes(query);
+    row.article.hidden = !`${container.name} ${container.id} ${container.status} ${row.status.textContent}`.toLowerCase().includes(query);
     if (!row.article.hidden) shown++;
   }
   $('shown').textContent = String(shown);
   $('empty').hidden = shown > 0;
-  $('empty').textContent = !connected ? 'Measurements unavailable until the connection returns.'
-    : !data.ready && !history ? 'No fresh measurements. Waiting for a successful collection.'
-    : items.length ? 'No containers match your filter.' : 'No containers in the latest snapshot.';
+  $('empty').textContent = !connected ? W('measurements_unavailable_until_the_connection_returns')
+    : !data.ready && !history ? W('no_fresh_measurements_waiting_for_a_successful_collection')
+    : items.length ? W('no_containers_match_your_filter') : W('no_containers_in_the_latest_snapshot');
 }
 function validVersion(value) {
   return typeof value === 'string' && value.length <= 64 && !/[\r\n]/.test(value) && VERSION_PATTERN.test(value);
@@ -190,25 +191,25 @@ function render() {
   $('journal-link').hidden = !connected || !data?.audit_enabled;
   const ready = connected && data?.ready;
   const items = ready ? data.containers : [];
-  $('connection').textContent = !connected ? 'Disconnected' : ready ? 'Agent connected' : 'Agent not ready';
+  $('connection').textContent = !connected ? W('disconnected') : ready ? W('agent_connected') : W('agent_not_ready');
   $('connection').dataset.state = !connected ? 'offline' : ready ? 'live' : 'waiting';
   $('total').textContent = ready ? number(items.length) : '—';
-  $('container-summary').textContent = ready ? `${items.filter(item => item.status === 'running').length} running · ${items.filter(item => item.status !== 'running').length} other` : 'Fresh measurements unavailable';
-  $('collection').textContent = !connected ? 'Offline' : data.running ? 'Collecting' : ready ? 'Healthy' : 'Not ready';
-  $('collected-at').textContent = data?.last_success_at ? `Last success at ${date(data.last_success_at)}` : 'No successful collection yet';
+  $('container-summary').textContent = ready ? W('container_summary', {running: number(items.filter(item => item.status === 'running').length), other: number(items.filter(item => item.status !== 'running').length)}) : W('fresh_measurements_unavailable');
+  $('collection').textContent = !connected ? W('offline') : data.running ? W('collecting') : ready ? W('healthy') : W('not_ready');
+  $('collected-at').textContent = data?.last_success_at ? W('last_success', {time: date(data.last_success_at)}) : W('no_successful_collection_yet');
   $('cycles').textContent = connected ? number(data.cycles_total) : '—';
-  $('errors').textContent = connected ? `${number(data.errors_total)} failed · since agent startup` : 'Agent unavailable';
+  $('errors').textContent = connected ? W('failures', {count: data.errors_total}) : W('agent_unavailable');
   $('executed').textContent = connected ? number(data.actions?.executed) : '—';
-  $('rule-summary').textContent = connected ? `${number(data.actions?.pending)} pending · ${number(data.actions?.cooldown)} cooldown · ${number(data.actions?.maintenance ?? 0)} maintenance · ${number(data.actions?.['restart-limit'])} restart limit · ${number(data.actions?.['dry-run'])} dry run` : 'Counters unavailable';
-  $('mode').textContent = actions().enabled ? 'Manual controls enabled · one request at a time · automatic actions pause during maintenance.' : 'Read-only access. No action can be triggered from this page.';
-  let notice = message;
-  if (!connected) notice = 'Connection lost. Measurements and controls are unavailable. Reconnecting does not repeat an action.';
+  $('rule-summary').textContent = connected ? W('rule_summary', {pending: number(data.actions?.pending), cooldown: number(data.actions?.cooldown), maintenance: number(data.actions?.maintenance ?? 0), limit: number(data.actions?.['restart-limit']), dry: number(data.actions?.['dry-run'])}) : W('counters_unavailable');
+  $('mode').textContent = actions().enabled ? W('manual_controls_enabled_one_request_at_a_time_automatic_actions_pause_during_maintenance') : W('read_only_access_no_action_can_be_triggered_from_this_page');
+  let notice = message();
+  if (!connected) notice = W('connection_lost_measurements_and_controls_are_unavailable_reconnecting_does_not_repeat_an_action');
   else if (!ready && data.last_error_code != null) {
     const failure = data.failed_action;
-    const cause = failure ? `${failure.action} failed on ${failure.container_name}` : 'Collection failed';
-    notice = `${cause} at ${date(data.last_cycle_finished_at)} (code ${data.last_error_code}).`;
-  } else if (!ready) notice = 'Waiting for fresh data. The agent may be starting, collecting, or refreshing after an action.';
-  if (unresolved) notice = 'Action receipt is unconfirmed. Controls are paused: refresh to check recent requests before trying anything else.';
+    const cause = failure ? W('action_failed', {action: labels()[failure.action] || failure.action, name: failure.container_name}) : W('collection_failed');
+    notice = W('failure_at', {cause, time: date(data.last_cycle_finished_at), code: data.last_error_code});
+  } else if (!ready) notice = W('waiting_for_fresh_data_the_agent_may_be_starting_collecting_or_refreshing_after_an_action');
+  if (unresolved) notice = W('action_receipt_is_unconfirmed_controls_are_paused_refresh_to_check_recent_requests_before_trying_anything_else');
   $('notice').textContent = notice;
   $('notice').hidden = !notice;
   $('notice').dataset.tone = connected && ready && !unresolved ? 'good' : 'warning';
@@ -219,8 +220,8 @@ function render() {
   for (const request of [...recent].reverse()) {
     const item = node('li'); item.dataset.state = request.status;
     const container = (data?.containers || []).find(c => c.id === request.container_id);
-    item.append(node('span', '', `${labels[request.action] || request.action} · ${container?.name || request.container_id.slice(0, 12)}`),
-      node('span', '', `${request.status} · ${date(request.finished_at || request.submitted_at)}${request.error ? ' · ' + (reasons[request.error] || request.error) : ''}${request.error_code ? ' (code ' + request.error_code + ')' : ''}`));
+    item.append(node('span', '', `${labels()[request.action] || request.action} · ${container?.name || request.container_id.slice(0, 12)}`),
+      node('span', '', `${window.MonitAIText.t('states.' + request.status, {defaultValue: request.status})} · ${date(request.finished_at || request.submitted_at)}${request.error ? ' · ' + (reasons()[request.error] || request.error) : ''}${request.error_code ? ' (code ' + request.error_code + ')' : ''}`));
     list.append(item);
   }
   $('no-activity').hidden = recent.length > 0;
@@ -262,17 +263,22 @@ function confirmAction(id, action) {
   const container = data?.containers.find(item => item.id === id);
   if (!container || !canAct(container, action)) return;
   selected = {container, action};
+  renderConfirmation();
+  $('confirm').returnValue = 'cancel'; $('confirm').showModal();
+}
+function renderConfirmation() {
+  if (!selected) return;
+  const {container, action} = selected;
   const rearm = action === 'restart-reset';
-  $('confirm-title').textContent = rearm ? 'Rearm automatic restarts?' : `${labels[action]} container?`;
+  $('confirm-title').textContent = rearm ? W('rearm_automatic_restarts') : W('confirm_container', {action: labels()[action]});
   $('confirm-description').textContent = `${container.name} (${container.id.slice(0, 12)})`;
   $('confirm-note').textContent = action.startsWith('maintenance-')
-    ? (action === 'maintenance-off' ? 'Resume automatic rule actions on the next cycle, subject to existing cooldowns and restart limits.'
-      : 'Pause this agent’s automatic rule actions for this container. Monitoring, manual controls and external notifications continue. Docker restart policies and other agents are unaffected. The pause expires automatically.')
+    ? (action === 'maintenance-off' ? W('resume_automatic_rule_actions_on_the_next_cycle_subject_to_existing_cooldowns_and_restart_limits')
+      : W('pause_this_agent_s_automatic_rule_actions_for_this_container_monitoring_manual_controls_and_external_notifications_continue_docker_restart_policies_and_other_agents_are_unaffected_the_pause_expires_automatically'))
     : rearm
-    ? `Reset ${number(container.restart_attempts)} recorded attempts to zero. This does not restart the container itself; matching monitoring rules may restart it on the next cycle. Existing cooldowns remain in effect.`
-    : 'Stopping or restarting interrupts the service. Configured monitoring rules may subsequently change its state again.';
-  $('confirm-action').textContent = labels[action]; $('confirm-action').disabled = false;
-  $('confirm').returnValue = 'cancel'; $('confirm').showModal();
+    ? W('reset_attempts', {count: container.restart_attempts})
+    : W('stopping_or_restarting_interrupts_the_service_configured_monitoring_rules_may_subsequently_change_its_state_again');
+  $('confirm-action').textContent = labels()[action]; $('confirm-action').disabled = !canAct(container, action);
 }
 $('confirm').addEventListener('close', async () => {
   const target = selected; selected = null;
@@ -280,16 +286,16 @@ $('confirm').addEventListener('close', async () => {
   const current = data?.containers.find(item => item.id === target.container.id);
   if (!current || !canAct(current, target.action)) return;
   const requestId = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
-  posting = true; message = ''; render();
+  posting = true; message = () => ''; render();
   try {
     await request('/v1/actions', {method: 'POST', headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({request_id: requestId, container_id: current.id, action: target.action})});
     // Keep controls disabled until the accepted record is observed in status.
     unresolved = requestId;
-    message = `${labels[target.action]} request accepted. Follow its result in Manual activity.`;
+    message = () => W('request_accepted', {action: labels()[target.action]});
   } catch (error) {
     if (!error.rejected) unresolved = requestId;
-    message = reasons[error.message] || `Request rejected: ${error.message}`;
+    message = () => reasons()[error.message] || W('request_rejected', {reason: error.message});
   } finally { posting = false; render(); await refresh(); }
 });
 $('search').addEventListener('input', renderContainers);
@@ -305,7 +311,7 @@ setInterval(() => {
     connected = false; render();
   }
 }, 1000);
-refresh();
+window.MonitAIText.ready.then(refresh);
 
 
 // AI is explicit and separate from action admission. No key or provider URL is
@@ -317,6 +323,7 @@ let incidentPending = false;
 let incidentGeneration = 0;
 function incidentBusy(value) {
   incidentPending = value;
+  document.querySelectorAll('#web-language, .auth-language select').forEach(select => { select.disabled = value; });
   $('ai-preview').disabled = value;
   $('ai-language').disabled = value;
   $('ai-explain').disabled = value || !incidentPreview;
@@ -383,6 +390,10 @@ $('ai-dialog').addEventListener('close', () => {
 
 function translateIncident() {
   if (!AIText.available) return;
+  for (const row of rows.values()) row.article.remove();
+  rows.clear();
+  render();
+  renderConfirmation();
   renderVersion();
   $('ai-dialog').lang = AIText.language;
   $('ai-language').value = AIText.language;

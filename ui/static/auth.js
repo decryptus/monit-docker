@@ -1,4 +1,5 @@
 'use strict';
+var W = (key, values) => window.MonitAIText.t('web.' + key, values);
 
 // The session credential stays in a Secure HttpOnly cookie. Only the CSRF
 // token lives in this tab's sessionStorage; passwords are never persisted.
@@ -89,6 +90,7 @@ window.MonitAuth = (() => {
     dialog.append(branding, form); dialog.lang = text.language; document.body.append(dialog); dialog.showModal();
   }
   function account(identity) {
+    document.querySelector('.topbar > .auth-language')?.remove();
     const container = element('div'); container.className = 'auth-account';
     const name = element('span', identity.username);
     const logout = translated('button', 'logout');
@@ -121,9 +123,9 @@ window.MonitAuth = (() => {
   return {ready, async fetch(url, options = {}) {
     await ready;
     const target = new URL(url, location.href);
-    if (target.origin !== location.origin) throw new Error('Cross-origin API requests are disabled.');
-    if (unavailable) throw new Error('Authentication is unavailable. Reload to retry.');
-    if (enabled && !csrf) { login(); throw new Error('Sign in to continue.'); }
+    if (target.origin !== location.origin) throw new Error(W('cross_origin_api_requests_are_disabled'));
+    if (unavailable) throw new Error(W('authentication_is_unavailable_reload_to_retry'));
+    if (enabled && !csrf) { login(); throw new Error(W('sign_in_to_continue')); }
     const headers = new Headers(options.headers);
     if (enabled && !['GET', 'HEAD'].includes((options.method || 'GET').toUpperCase())) headers.set('X-CSRF-Token', csrf);
     const response = await rawFetch(url, {...options, headers, credentials: 'same-origin'});

@@ -18,3 +18,4 @@ For installation and operation, return to :doc:`/index`.
    textual-review
    incident-ai-review
    authentication-review
+   web-localization-review

@@ -255,7 +255,9 @@ Use `--language fr` or `--language en` with `monit-docker explain` (default: `en
 The web sign-in/account selector and AI dialog share a persisted preference,
 initially selected from supported browser languages with English fallback.
 Static authentication and AI text uses self-hosted i18next and separate catalogs.
-Other dashboard views keep their existing language; this is not a full UI translation.
+The development dashboard and journal now share this preference and catalogs;
+see [web languages](ui.md#french-and-english-development-version). Published
+2.0.3 still limits translation to authentication and incident assistance.
 
 The preview and explain JSON bodies accept an optional `language` (`en` or `fr`).
 An omitted preview language defaults to English. An omitted explain language uses
