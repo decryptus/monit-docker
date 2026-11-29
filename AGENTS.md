@@ -270,3 +270,19 @@ Current project runner: `unittest` for `tests`. CI helper tests use
 ## Commit authorship
 
 Write every commit as `decryptus <decryptus@users.noreply.github.com>`, as both author and committer (run `git config user.name decryptus` and `git config user.email decryptus@users.noreply.github.com` before committing, including when rebasing). Do not add `Co-Authored-By` lines, session links or any mention of an assistant or tool in commit messages. Do not rewrite history already published on the default branch to fix older commits.
+
+## Mobile and mobile web interfaces (where applicable)
+
+- On native mobile apps and mobile web layouts, prefer compact icon buttons over
+  text buttons. Use familiar, consistent icons; retain visible text when an icon
+  alone would make the action ambiguous.
+- Prefer a hamburger menu for navigation instead of a permanently visible row
+  of text menu items. Keep clear labels inside the expanded menu.
+- Prefer a small, consistent icon before the text of each hamburger-menu item;
+  keep the text label visible and avoid redundant screen-reader announcements
+  from decorative icons.
+- Give icon buttons and the menu toggle localized accessible names
+  (`aria-label` on the web or the platform equivalent). Expose the menu's
+  expanded/collapsed state and preserve keyboard and screen-reader navigation.
+- Preserve adequate touch targets, contrast and visible focus. Check the
+  resulting buttons and menu at phone widths and with enlarged text.
