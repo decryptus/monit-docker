@@ -137,13 +137,13 @@ Current project runner: `unittest` for `tests`. CI helper tests use
 - Keep merging, building a release candidate, operational qualification and
   stable publication as separate steps. A merge never authorizes a publication
   or a deployment.
-- Merge a development PR when the required CI checks pass and the owner has
-  reviewed it. Operational qualification, where the project defines one, protects
+- Merge authorized development PRs under the "Merging authorized work"
+  policy below. Operational qualification, where the project defines one, protects
   stable publication; it does not gate ordinary merges.
 - Publish release candidates (`X.Y.ZrcN` or the platform's pre-release
   equivalent) from the exact tested CI artifacts, never rebuilt, and only to
-  pre-release channels. Merging the reviewed PR that sets a candidate version is
-  the explicit request to publish that candidate.
+  pre-release channels. Publishing a candidate requires applicable explicit owner authorization;
+  an automatic merge alone does not grant it.
 - Bind every qualification result to the digest of the exact candidate artifact.
   Never fabricate, hand-edit or reuse evidence produced for a different artifact.
 - Publish a stable release only from a reviewed final build that is equivalent to
@@ -314,3 +314,28 @@ Write every commit as `decryptus <decryptus@users.noreply.github.com>`, as both 
   copying English into a missing translation merely to pass CI is not a fix.
 - Projects without localized interfaces do not need artificial catalogs or CI
   jobs. Apply this policy when such an interface is introduced.
+
+## Merging authorized work
+
+- Owner decision, November 30, 2026: for work the user requested or already
+  authorized, review the final diff and merge once the required CI checks pass,
+  without asking the user to say "merge" again. The agent performs the code review;
+  a separate owner review is not required by these instructions.
+- Verify checks against the current PR head. If a change legitimately has no CI
+  checks, perform the relevant validation and merge without inventing a CI gate.
+  Missing expected checks, pending or failed checks are not a passing result.
+- Respect GitHub branch protections, required external reviews, merge queues and
+  the repository's merge strategy. Never bypass them, dismiss a blocking review
+  or disable checks to obtain a merge.
+- Fix routine failures within the authorized scope and rerun affected checks.
+  Ask for a decision only for an unresolved blocker, a scope change or a material
+  risk that is not already covered by the user's authorization. Respect an
+  explicit request to pause or to obtain approval before merging.
+- After merging, report the PR/commit and validation result in the conversation;
+  do not send an extra approval request for the completed merge.
+- This permission covers merging only. Releases (including candidates), store
+  submissions, deployments and infrastructure-batch execution remain subject to
+  their existing authorization and qualification requirements. Reuse applicable
+  authorization already given; do not request it again. An automatic merge is
+  not a new authorization for these operations. Before merging, account for
+  automatic publication/deployment triggers and obtain any missing authorization.
