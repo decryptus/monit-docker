@@ -156,6 +156,19 @@ Current project runner: `unittest` for `tests`. CI helper tests use
   website repositories build and test artifacts; they do not administer servers or
   hold server credentials.
 
+- infra-console ne sert que lorsque l'administrateur doit intervenir lui-même dans la
+  console (décision du 2 décembre 2026) : saisir un secret sans écho, répondre à une invite
+  (phrase de passe, confirmation) ou valider une opération importante (sécurité, système,
+  action de production irréversible). Dans ces cas seulement, livrer un lot fusionné dans
+  decryptus/si (`batches/AAAA-MM-JJ-sujet.yaml`, voir docs/CONSOLE.md) qui appelle des
+  scripts relus ; jamais de commandes à copier-coller.
+- Tout le reste (mise à jour de code, déploiement, relance d'un service, lecture d'état),
+  l'assistant le fait lui-même avec les workflows qu'il peut lancer (`gh workflow run`, entrée
+  `author` à son nom) : il fusionne, déploie, vérifie et rend compte, sans demander de fusion
+  ni de lot à l'administrateur. Si un composant n'a pas encore de workflow, proposer une seule
+  fois le lot qui en crée un, pour ne plus dépendre de la console.
+- Un secret n'apparaît jamais dans le chat, un lot, Git ou les logs.
+
 ## Complete delivery and release synchronization
 
 - Treat every delivery as a consistency check across the roadmap, PyPI packages,
