@@ -40,7 +40,7 @@ release. No provisioning or production configuration changes are included.
 
 ## Qualification matrix
 
-The 26 new Python tests (also run from an installed wheel outside the checkout),
+The 29 new Python tests (also run from an installed wheel outside the checkout),
 four translation-contract checks and FR/EN browser
 acceptance at 1440/390 px passed locally. Automated unit tests cover accounting (shared layers, unknowns, duplicates,
 changing resources, local/external volume drivers), capacity/inodes, thresholds,

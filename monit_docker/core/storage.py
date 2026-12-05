@@ -36,7 +36,7 @@ def _records(value, key, limit):
 
 def _category(rows, sizes, active, reclaimable=None, total=None):
     if rows is None:
-        return dict(state='unsupported', count=None, active_count=None, unused_count=None,
+        return dict(state='unavailable', count=None, active_count=None, unused_count=None,
                     total_bytes=None, active_bytes=None, unused_bytes=None, reclaimable_bytes=None)
     known = all(a is not None for a in active)
     return dict(state='ok' if known and all(s is not None for s in sizes) else 'partial',
@@ -62,7 +62,9 @@ def docker_usage(data, max_records=1000):
               or r['SharedSize'] > r['Size'] else r['Size'] - r['SharedSize'] for r in images or []]
     active = [None if quantity(r.get('Containers')) is None else r['Containers'] > 0 for r in images or []]
     image = _category(images, unique, active)
-    image['total_bytes'] = quantity(data.get('LayersSize')) if images is not None else None
+    image['total_bytes'] = quantity(data.get('LayersSize'))
+    if images is None and image['total_bytes'] is not None:
+        image['state'] = 'partial'
     image['unique_active_bytes'] = image.pop('active_bytes')
     image['unique_unused_bytes'] = image.pop('unused_bytes')
     image.update(active_bytes=None, unused_bytes=None, reclaimable_bytes=None)

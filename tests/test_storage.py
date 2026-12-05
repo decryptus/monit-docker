@@ -78,6 +78,12 @@ class StorageAccountingTests(unittest.TestCase):
         self.assertIsNone(docker_usage({})['categories']['containers']['count'])
         self.assertEqual(docker_usage({'Containers': []})['categories']['containers']['total_bytes'], 0)
 
+    def test_known_layer_total_survives_missing_image_details(self):
+        image = docker_usage({'LayersSize': 0})['categories']['images']
+        self.assertEqual(image['total_bytes'], 0)
+        self.assertIsNone(image['count'])
+        self.assertEqual(image['state'], 'partial')
+
     def test_unknown_volume_driver_is_explicit(self):
         for driver in ('nfs-plugin', 'unknown'):
             data = usage(); data['Volumes'][0]['Driver'] = driver
@@ -181,6 +187,12 @@ class StorageAdapterTests(unittest.TestCase):
             with self.assertRaisesRegex(StorageFailure, expected):
                 read_usage(api, storage_options({'max_response_bytes':4096}))
             response.close.assert_called_once()
+
+    def test_record_limit_has_its_own_machine_readable_error(self):
+        response=Mock(status_code=200);response.iter_content.return_value=[json.dumps(usage()).encode()]
+        api=Mock();api._get.return_value=response
+        with self.assertRaisesRegex(StorageFailure,'response_too_large'):
+            read_usage(api,storage_options({'max_records':1}))
 
     def test_filesystem_failure_does_not_hide_docker_and_vice_versa(self):
         client=Mock(); response=Mock(status_code=403); client.api._get.return_value=response
@@ -391,3 +403,17 @@ class StorageHttpTests(unittest.TestCase):
         metrics=render_metrics(monitor.status())
         declarations=[line for line in metrics.splitlines() if line.startswith('# TYPE')]
         self.assertEqual(len(declarations),len(set(declarations)))
+
+
+class StorageNotificationTests(unittest.TestCase):
+    def test_missing_storage_measurements_do_not_clear_mobile_episode(self):
+        from monit_docker.mobile_notifications import MobileNotifications
+        devices=Mock();devices.pending.return_value=[('principal','key',{'episode':'previous','next_attempt':0})]
+        sender=Mock()
+        snapshot={'ready':True,'containers':[],'storage':{'enabled':True,'state':'partial','alerts':[]}}
+        delivery=MobileNotifications(devices,sender,lambda:snapshot,'https://localhost')
+        delivery.cycle()
+        devices.update.assert_not_called();sender.send.assert_not_called()
+        snapshot['storage']['state']='ok'
+        delivery.cycle()
+        devices.update.assert_called_once_with('principal','key',{'episode':'previous','next_attempt':0},episode=None)

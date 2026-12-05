@@ -58,7 +58,10 @@ def read_usage(api, options):
             data.extend(chunk)
         try:
             return docker_usage(json.loads(data), options['max_records'])
-        except (ValueError, TypeError, RecursionError):
+        except ValueError as error:
+            code = 'response_too_large' if error.args == ('response_too_large',) else 'invalid_response'
+            raise StorageFailure(code) from None
+        except (TypeError, RecursionError):
             raise StorageFailure('invalid_response') from None
     finally:
         response.close()

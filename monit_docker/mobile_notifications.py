@@ -29,7 +29,8 @@ class MobileNotifications:
         self.devices, self.sender, self.snapshot, self.origin, self.clock = devices, sender, snapshot, origin, clock
 
     def cycle(self, stop=None):
-        now, episode = self.clock(), observation_episode(self.snapshot())
+        snapshot = self.snapshot()
+        now, episode = self.clock(), observation_episode(snapshot)
         for principal, key, device in self.devices.pending():
             if stop is not None and stop.is_set():
                 return
@@ -47,6 +48,9 @@ class MobileNotifications:
                         self.devices.update(principal, key, device, ticket=None, delivery='unknown')
                     continue
                 if episode is None:
+                    storage = snapshot.get('storage') or {}
+                    if storage.get('enabled') and storage.get('state') != 'ok':
+                        continue  # Missing storage observations do not establish recovery.
                     if device.get('episode') is not None:
                         self.devices.update(principal, key, device, episode=None)
                     continue
