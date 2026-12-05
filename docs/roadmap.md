@@ -1,5 +1,11 @@
 # Roadmap and validation record
 
+## Storage candidate preparation — 5 December 2026
+
+2.2.0rc1 metadata is prepared for the optional read-only storage module.
+Publication, digest-bound qualification and deployment are pending.
+This preparation does not establish a published release or runner field acceptance.
+
 ## Maintenance candidate — 5 December 2026
 
 2.1.1rc1 prepares the merged row styling, translation gates, Nginx UI update,
