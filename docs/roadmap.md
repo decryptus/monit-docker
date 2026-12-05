@@ -1,18 +1,20 @@
 # Roadmap and validation record
 
-## Maintenance release 2.1.1 — final build preparation
+## Storage candidate preparation — 5 December 2026
 
-The **2.1.1rc1 candidate is published** on PyPI, Docker Hub, GHCR and GitHub.
-All release checks and acceptance against the exact published agent/UI images
-passed in [run 47491229629](https://github.com/decryptus/monit-docker/actions/runs/47491229629).
-The candidate includes row styling, translation gates, the Nginx UI update,
-socket-proxy build refresh and corrected installation examples.
+2.2.0rc1 is prepared for the optional read-only storage module. Publication and
+exact published-image qualification are pending; no field acceptance or live
+rollout is established by this preparation.
 
-The 2.1.1 final source changes only version identity, installation references,
-release notes and registry descriptions relative to that qualified candidate.
-Stable publication remains subject to final-build CI and registry verification.
-The live demo still reports agent 2.0.3 (checked 5 December); its rollout is
-separate. Real-model AI quality and physical Android push remain unqualified.
+## Maintenance release 2.1.1 — published 5 December 2026
+
+Version **2.1.1** is published on PyPI, Docker Hub, GHCR and GitHub. All checks,
+including exact published-image acceptance, passed in
+[run 47496556910](https://github.com/decryptus/monit-docker/actions/runs/47496556910).
+It includes row styling, translation gates, the Nginx UI update, socket-proxy
+build refresh and synchronized installation examples. Live rollout remains
+separate; the latest verified demo agent was 2.0.3. Physical push and real-model
+AI qualification remain open.
 
 ## Bilingual web release — 28 November 2026
 

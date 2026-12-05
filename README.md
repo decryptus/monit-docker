@@ -3,6 +3,10 @@
 **Current package and image version: [2.1.1](https://github.com/decryptus/monit-docker/tree/v2.1.1)**
 — [Release notes and upgrade guidance](docs/release-2.1.1.md).
 
+Storage candidate: [2.2.0rc1 notes](docs/release-2.2.0rc1.md).
+Publication and qualification are pending; stable installation examples remain on 2.1.1.
+See the [storage guide](docs/storage.md) and [guide français](docs/storage-fr.md).
+
 Optional [incident assistance](docs/incident-ai.md)
 ([guide français](docs/incident-ai-fr.md)) with a local model or your own API key.
 CLI and opt-in web explanations support French and English. Real-model qualification remains pending.
