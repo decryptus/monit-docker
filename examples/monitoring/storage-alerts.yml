@@ -3,7 +3,7 @@ groups:
   - name: monit-docker-storage
     rules:
       - alert: MonitDockerStoragePressure
-        expr: monit_docker_storage_pressure == 1
+        expr: (monit_docker_storage_pressure == 1) and on (job, instance) (up == 1)
         for: 5m
         annotations:
           summary: 'Resource pressure on {{ $labels.filesystem }} ({{ $labels.resource }})'

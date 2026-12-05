@@ -157,3 +157,9 @@ agent restart, daemon denial/outage/recovery, and simulated disk/inode pressure.
 Confirm the same API/CLI results, alerts, bounded response time and no Docker
 mutations. Never fill a production disk to test an alert. Real provisioning
 changes belong to the separate SI/Deploy workflow and its authorization.
+
+## Interface example
+
+Synthetic observations from the browser acceptance fixture (not a live host).
+
+![English storage panel on desktop](images/storage-en-desktop.png)

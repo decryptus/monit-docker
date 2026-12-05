@@ -4,12 +4,21 @@ set -euo pipefail
 export COMPOSE_PROJECT_NAME=monit-proxy-ci
 export DOCKER_SOCKET_GID
 DOCKER_SOCKET_GID=$(stat -c %g /var/run/docker.sock)
-stack=(docker compose -f docker-compose.yml)
+# Stable installation examples intentionally keep stable pins. This harness
+# must use the exact candidate image built by the calling CI job.
+candidate_override=$(mktemp)
+cat > "$candidate_override" <<YAML
+services:
+  monit-docker:
+    image: decryptus/monit-docker:$(cat VERSION)
+YAML
+stack=(docker compose -f docker-compose.yml -f "$candidate_override")
 diff <("${stack[@]}" config) <("${stack[@]}" -f docker-compose.socket-proxy.yml config)
 target=$(docker run -d alpine:3.20 sleep 600)
 cleanup() {
     "${stack[@]}" down -v
     docker rm -f "$target"
+    rm -f "$candidate_override"
 }
 trap cleanup EXIT
 "${stack[@]}" up -d --build --wait --wait-timeout 180

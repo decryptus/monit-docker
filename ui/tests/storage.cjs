@@ -11,7 +11,10 @@ const category = {state:'ok', count:2, active_count:1, unused_count:1, total_byt
 const sample = {enabled:true, state:'ok', collected_at:1796451000, age_seconds:20, stale_after:900,
   host:{state:'ok',cpu_percent:null,memory_percent:40},
   filesystems:[{name:'runner-cache',state:'ok',disk_percent:96,inode_percent:90,disk_total:1024000,disk_available:40960}],
-  docker:{state:'ok',categories:{images:category,containers:category,volumes:category,build_cache:category},
+  docker:{state:'ok',categories:{images:category,
+      containers:{state:'ok',count:2,active_count:1,unused_count:1,total_bytes:30000,active_bytes:10000,unused_bytes:20000,reclaimable_bytes:null},
+      volumes:{state:'ok',count:2,active_count:1,unused_count:1,total_bytes:40000,active_bytes:30000,unused_bytes:10000,reclaimable_bytes:10000,unsupported_driver_count:0},
+      build_cache:{state:'ok',count:2,active_count:1,unused_count:1,total_bytes:60000,active_bytes:10000,unused_bytes:50000,shared_bytes:10000,reclaimable_bytes:40000}},
     containers:[{id:'a'.repeat(64),state:'exited',writable_bytes:12000,created_at:1796400000}]},
   trends:{images:{delta_bytes:1024,elapsed_seconds:300}},
   alerts:[{filesystem:'runner-cache',resource:'disk_percent',severity:'critical',value:96}],episodes_total:1};

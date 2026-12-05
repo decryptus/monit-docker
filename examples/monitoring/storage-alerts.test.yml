@@ -1,0 +1,53 @@
+rule_files:
+  - storage-alerts.yml
+evaluation_interval: 1m
+tests:
+  - name: Pressure is delayed, deduplicated and resolves when measurement disappears
+    interval: 1m
+    input_series:
+      - series: 'up{job="monit-docker",instance="runner"}'
+        values: '1+0x9'
+      - series: 'monit_docker_storage_pressure{job="monit-docker",instance="runner",filesystem="data",resource="disk_percent",severity="critical"}'
+        values: '1+0x6 stale'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: MonitDockerStoragePressure
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: MonitDockerStoragePressure
+        exp_alerts:
+          - exp_labels:
+              job: monit-docker
+              instance: runner
+              filesystem: data
+              resource: disk_percent
+              severity: critical
+            exp_annotations:
+              summary: Resource pressure on data (disk_percent)
+              description: Inspect the workload and storage observations. This alert does not authorize cleanup.
+      - eval_time: 8m
+        alertname: MonitDockerStoragePressure
+        exp_alerts: []
+  - name: Persistent unavailable collection alerts independently of containers
+    interval: 1m
+    input_series:
+      - series: 'monit_docker_storage_collection_info{job="monit-docker",instance="runner",state="partial"}'
+        values: '1+0x10 stale'
+    alert_rule_test:
+      - eval_time: 9m
+        alertname: MonitDockerStorageCollectionUnavailable
+        exp_alerts: []
+      - eval_time: 10m
+        alertname: MonitDockerStorageCollectionUnavailable
+        exp_alerts:
+          - exp_labels:
+              job: monit-docker
+              instance: runner
+              state: partial
+              severity: warning
+            exp_annotations:
+              summary: Storage observations are incomplete or stale on runner
+              description: Inspect source states in /v1/status and configured proxy permissions, paths and limits.
+      - eval_time: 12m
+        alertname: MonitDockerStorageCollectionUnavailable
+        exp_alerts: []

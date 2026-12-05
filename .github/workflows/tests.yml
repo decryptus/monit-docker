@@ -253,6 +253,9 @@ jobs:
           docker run --rm --entrypoint promtool \
             -v "$PWD/examples/monitoring:/etc/prometheus:ro" \
             prom/prometheus:v3.5.0 test rules /etc/prometheus/alerts.runtime.test.yml
+          docker run --rm --entrypoint promtool \
+            -v "$PWD/examples/monitoring:/etc/prometheus:ro" \
+            prom/prometheus:v3.5.0 test rules /etc/prometheus/storage-alerts.test.yml
       - name: Import dashboard into a disposable Grafana
         run: |
           trap 'docker rm -f monit-grafana >/dev/null 2>&1 || true' EXIT

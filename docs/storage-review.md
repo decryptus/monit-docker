@@ -40,7 +40,8 @@ release. No provisioning or production configuration changes are included.
 
 ## Qualification matrix
 
-The 26 new Python tests, four translation-contract checks and FR/EN browser
+The 26 new Python tests (also run from an installed wheel outside the checkout),
+four translation-contract checks and FR/EN browser
 acceptance at 1440/390 px passed locally. Automated unit tests cover accounting (shared layers, unknowns, duplicates,
 changing resources, local/external volume drivers), capacity/inodes, thresholds,
 episode deduplication/recovery, subprocess timeout/reaping, service independence,
@@ -49,6 +50,16 @@ Browser acceptance covers FR/EN, desktop/phone widths, enlarged text, escaped
 identifiers, unknown/stale/failed measurements and the absence of mutation calls.
 The existing Docker/socket-proxy CI rehearsal also exercises opt-in /system/df
 and keeps prune, deletion, archive and other forbidden routes denied.
+
+Five disposable local-filesystem/host samples took 0.111–0.123 seconds each
+with a child peak RSS of 25,276 KiB in the development environment. This only
+measures subprocess startup and local probes, not Docker's daemon-side scan cost.
+The wheel/sdist allow-list check passed. Browser captures in the guides are
+labelled synthetic and do not claim live deployment acceptance.
+
+The first Docker rehearsal caught a test setup defect: the root Compose example
+still correctly pinned stable 2.1.0, while CI built 2.1.1rc1. The harness now uses
+an explicit temporary candidate-image override rather than changing stable pins.
 
 Local full-suite execution is distinct from CI: this environment cannot open
 /sys with the existing filesystem-mode shell probe. Do not waive that regression;

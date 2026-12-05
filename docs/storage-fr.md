@@ -154,3 +154,9 @@ et refus du démon suivis d'un rétablissement, saturation disque/inodes simulé
 Vérifier CLI/API, alertes, limites et absence de mutation. Ne jamais remplir un
 disque de production. Les modifications réelles de provisionnement passent par
 SI/Deploy et leurs autorisations.
+
+## Exemple d'interface
+
+Mesures simulées de la recette navigateur, et non données d'un hôte réel.
+
+![Panneau de stockage en français sur téléphone](images/storage-fr-mobile.png)
