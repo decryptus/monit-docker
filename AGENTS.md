@@ -352,3 +352,16 @@ Write every commit as `decryptus <decryptus@users.noreply.github.com>`, as both 
   authorization already given; do not request it again. An automatic merge is
   not a new authorization for these operations. Before merging, account for
   automatic publication/deployment triggers and obtain any missing authorization.
+
+## Complete version updates in every pull request
+
+- A dependency, base-image or release-version PR must update every coupled source
+  declaration, lock, checksum, expected environment and maintained example in the
+  same PR. This applies to automated dependency PRs too; bots do not complete the
+  maintainer review. Inspect the final diff against these instructions before merge.
+- Derive digests and archive checksums from the exact upstream artifacts. Keep
+  intentionally independent or previously qualified component pins unchanged and
+  explain that boundary in the PR. Never rewrite historical release evidence.
+- Run the source-coherence checks before the expensive build and keep them blocking
+  in PR CI. An incomplete update must be completed and retested, not merged with
+  a promise to synchronize its files later.

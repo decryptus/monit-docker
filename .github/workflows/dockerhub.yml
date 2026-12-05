@@ -143,6 +143,7 @@ jobs:
           persist-credentials: false
       - name: Test release selection
         run: |
+          python3 .github/scripts/check-source-versions.py
           python3 .github/scripts/check-test-collection.py --runner unittest .github/tests
           python3 -m unittest discover -s .github/tests -v
       - name: Validate version tag

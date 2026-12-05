@@ -1,5 +1,12 @@
 # Roadmap and validation record
 
+## Maintenance candidate — 5 December 2026
+
+2.1.1rc1 prepares the merged row styling, translation gates, Nginx UI update,
+socket-proxy build refresh and corrected installation examples. Stable remains
+2.1.0 until the exact candidate images pass release acceptance. No live rollout
+or physical Android push qualification is established by this preparation.
+
 ## Bilingual web release — 28 November 2026
 
 **2.1.0 is published** on PyPI, Docker Hub, GHCR and GitHub. The full regression,
