@@ -21,14 +21,12 @@ from insufficient shared-layer data. No mutation adapter is injected or invoked.
 
 ## Compatibility and release boundary
 
-This is additive, opt-in development intended for **2.2.0**, with **2.2.0rc1** as
-the first candidate. Development PR #173 keeps the maintenance version unchanged;
-release PR #175 separately updates all coupled version declarations. Publication
-of this candidate was authorized on 5 December 2026. Finish the separate 2.1.1
-maintenance delivery before merging storage, and verify its immutable tag is an
-ancestor so an ordinary development merge cannot overwrite the maintenance image.
-Candidate publication and digest-bound qualification do not establish persistent
-runner field acceptance or authorize a stable release or production deployment.
+This is additive, opt-in development intended for **2.2.0**, with **2.2.0rc1**
+as the authorized first candidate. Maintenance **2.1.1** was published and its
+published images passed acceptance in run 47496556910 on 5 December 2026.
+Development PR #173 retains that release identity and cannot republish it.
+This release PR #175 separately selects candidate identity 2.2.0rc1.
+The candidate publication does not authorize 2.2.0 stable or a live deployment.
 
 The existing mobile API contract is unchanged; the mobile delivery service's
 existing generic episode mechanism includes storage pressure. No mobile build is

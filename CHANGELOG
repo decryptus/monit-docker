@@ -6,6 +6,14 @@ monit-docker (2.2.0rc1) unstable; urgency=medium
 
  -- Adrien Delle Cave <pypi@doowan.net>  Sat, 05 Dec 2026 09:00:00 +0100
 
+monit-docker (2.1.1) stable; urgency=medium
+
+  * Deliver alternating container rows and complete translation checks.
+  * Refresh the Nginx UI and socket-proxy base and synchronize installation guides.
+  * Reject incomplete release metadata and shared image-base updates in CI.
+
+ -- Adrien Delle Cave <pypi@doowan.net>  Sat, 05 Dec 2026 09:00:00 +0100
+
 monit-docker (2.1.1rc1) unstable; urgency=medium
 
   * Deliver alternating visible container rows and complete translation checks.

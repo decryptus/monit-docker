@@ -20,3 +20,6 @@ configuration, accounts, sessions and data volumes during upgrades.
 - [Public read-only demo](https://demo.monit-docker.com/)
 
 GPL-3.0; third-party notices are included in the image.
+
+Version 2.1.1 adds alternating container rows, refreshed UI/proxy build inputs
+and consistent installation examples. Use matching 2.1.1 agent/UI images.

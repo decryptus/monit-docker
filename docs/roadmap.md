@@ -2,16 +2,19 @@
 
 ## Storage candidate preparation — 5 December 2026
 
-2.2.0rc1 metadata is prepared for the optional read-only storage module.
-Publication, digest-bound qualification and deployment are pending.
-This preparation does not establish a published release or runner field acceptance.
+2.2.0rc1 is prepared for the optional read-only storage module. Publication and
+exact published-image qualification are pending; no field acceptance or live
+rollout is established by this preparation.
 
-## Maintenance candidate — 5 December 2026
+## Maintenance release 2.1.1 — published 5 December 2026
 
-2.1.1rc1 prepares the merged row styling, translation gates, Nginx UI update,
-socket-proxy build refresh and corrected installation examples. Stable remains
-2.1.0 until the exact candidate images pass release acceptance. No live rollout
-or physical Android push qualification is established by this preparation.
+Version **2.1.1** is published on PyPI, Docker Hub, GHCR and GitHub. All checks,
+including exact published-image acceptance, passed in
+[run 47496556910](https://github.com/decryptus/monit-docker/actions/runs/47496556910).
+It includes row styling, translation gates, the Nginx UI update, socket-proxy
+build refresh and synchronized installation examples. Live rollout remains
+separate; the latest verified demo agent was 2.0.3. Physical push and real-model
+AI qualification remain open.
 
 ## Bilingual web release — 28 November 2026
 
