@@ -3,6 +3,9 @@
 **Current package and image version: [2.1.0](https://github.com/decryptus/monit-docker/tree/v2.1.0)**
 — [Release notes and upgrade guidance](docs/release-2.1.0.md).
 
+Maintenance candidate: [2.1.1rc1 notes](docs/release-2.1.1rc1.md).
+Use matching candidate agent/UI images only for qualification; stable remains 2.1.0.
+
 Optional [incident assistance](docs/incident-ai.md)
 ([guide français](docs/incident-ai-fr.md)) with a local model or your own API key.
 CLI and opt-in web explanations support French and English. Real-model qualification remains pending.

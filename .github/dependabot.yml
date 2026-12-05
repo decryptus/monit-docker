@@ -26,6 +26,10 @@ updates:
       docker-major:
         update-types: [major]
     ignore:
+      # Agent and socket-proxy share a deliberately qualified base. An agent
+      # must update both together; Dependabot cannot enforce that relationship.
+      # Security alerts remain separate; ignored automatic fixes need triage.
+      - dependency-name: "alpine"
       # Python image jumps (e.g. 3.12 -> 3.15) are done deliberately.
       - dependency-name: "python"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
