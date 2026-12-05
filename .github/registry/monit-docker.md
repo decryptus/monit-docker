@@ -20,3 +20,6 @@ Preserve configuration, accounts, sessions, audit and state volumes when upgradi
 - [Public read-only demo](https://demo.monit-docker.com/)
 
 GPL-3.0. Use explicit version tags or immutable digests for reproducible deployments.
+
+Version 2.1.1 adds alternating container rows, refreshed UI/proxy build inputs
+and consistent installation examples. Use matching 2.1.1 agent/UI images.
