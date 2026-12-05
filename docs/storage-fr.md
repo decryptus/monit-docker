@@ -1,6 +1,6 @@
 # Surveillance du stockage Docker en lecture seule
 
-Fonctionnalité en développement pour la prochaine version mineure, absente de 2.1.0.
+Fonctionnalité de la préversion **2.2.0rc1**, absente de la stable **2.1.1**.
 
 Le collecteur observe Docker et les systèmes de fichiers explicitement désignés.
 Il ne supprime rien, ne nettoie rien et n'exécute aucune commande dans les

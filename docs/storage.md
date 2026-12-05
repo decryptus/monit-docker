@@ -1,6 +1,6 @@
 # Read-only Docker storage monitoring
 
-Development feature for the next minor release; not included in 2.1.0.
+Pre-release feature for **2.2.0rc1**; not included in stable **2.1.1**.
 
 The optional storage collector observes Docker disk usage and explicitly named
 filesystems. It never cleans, deletes, prunes, executes commands in a container,
