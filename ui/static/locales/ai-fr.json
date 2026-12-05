@@ -341,5 +341,63 @@
     "alert_name": "Nom de l’alerte",
     "alert_status": "État de l’alerte",
     "delivery_status": "État de livraison"
+  },
+  "storage": {
+    "title": "Stockage Docker",
+    "intro": "Mesures en lecture seule. Un espace potentiellement récupérable ne constitue pas une recommandation de suppression.",
+    "collected": "Mesuré à {{time}} · ancienneté {{age}} s",
+    "unknown": "Inconnu",
+    "filesystems": "Systèmes de fichiers",
+    "disk": "Disque utilisé",
+    "inodes": "Inodes utilisés",
+    "total": "Total",
+    "available": "Disponible",
+    "active": "Actif / référencé",
+    "unused": "Inutilisé / arrêté",
+    "reclaimable": "Potentiellement récupérable",
+    "unique_active": "Couches uniques actives",
+    "unique_unused": "Couches uniques inutilisées",
+    "shared": "Cache partagé",
+    "bytes": "{{value}}",
+    "growth": "Évolution depuis la mesure précédente : {{bytes}} en {{seconds}} s",
+    "warning": "Avertissement",
+    "critical": "Critique",
+    "alert": "{{severity}} · {{name}} · {{resource}} : {{value}}",
+    "host": "Hôte de l’agent",
+    "host_note": "Vue de l’hôte Linux ; les limites CPU/RAM des conteneurs sont surveillées séparément.",
+    "cpu": "CPU",
+    "memory": "Mémoire",
+    "details": "Couches inscriptibles des conteneurs (50 affichées au maximum)",
+    "created": "Créé le {{time}}",
+    "overlap": "Les totaux des catégories peuvent se recouper. Docker compte une seule fois les couches d’images partagées ; les couches uniques les excluent. Les tailles des conteneurs excluent leurs images. Le cache de construction peut recouper les images.",
+    "categories": {
+      "images": "Images",
+      "containers": "Couches inscriptibles des conteneurs",
+      "volumes": "Volumes",
+      "build_cache": "Cache de construction"
+    },
+    "states": {
+      "disabled": "Désactivé",
+      "pending": "En attente de mesure",
+      "ok": "Disponible",
+      "partial": "Partiellement disponible",
+      "stale": "Mesure périmée",
+      "permission_denied": "Permission refusée",
+      "unsupported": "Non pris en charge",
+      "unavailable": "Indisponible",
+      "timeout": "Délai de collecte dépassé",
+      "response_too_large": "Limite de réponse dépassée",
+      "invalid_response": "Mesure invalide"
+    },
+    "resources": {
+      "disk_percent": "Disque",
+      "inode_percent": "Inodes",
+      "cpu_percent": "CPU",
+      "memory_percent": "Mémoire"
+    },
+    "category_count_one": "{{count}} objet",
+    "category_count_other": "{{count}} objets",
+    "unsupported_volumes_one": "{{count}} volume utilise un pilote non pris en charge.",
+    "unsupported_volumes_other": "{{count}} volumes utilisent des pilotes non pris en charge."
   }
 }

@@ -56,7 +56,9 @@ def build_application(options, config=None, inline=None, use_rules=True, actor='
     actor = actor if source == 'manual' else 'cron' if options.subcommand == 'cron' else 'rule-engine'
     engine = MonitoringEngine(collector, DockerActionExecutor(collector), audit=audit,
                                    audit_source=source, audit_actor=actor)
-    return MonitoringApplication(engine, rules, options, audit, state_factory=LocalState)
+    application = MonitoringApplication(engine, rules, options, audit, state_factory=LocalState)
+    application.storage = build_storage(config, options.client, options.client_from_env) if options.subcommand == 'serve' else None
+    return application
 
 
 def build_incident_assistant(config_path, audit=None):
@@ -100,3 +102,13 @@ def build_authentication(database, origin, mobile_push=False):
         if accounts is not None:
             accounts.close()
         raise MonitoringError(110, 'SQLite authentication unavailable; verify provisioning, permissions and origin') from None
+
+
+def build_storage(config, client=None, from_env=False):
+    from monit_docker.domain.storage import storage_options
+    from monit_docker.storage import StorageService
+    from monit_docker.adapters.storage import StorageCollector
+    options = storage_options(config.get('storage'))
+    if not options['enabled']:
+        return None
+    return StorageService(StorageCollector(config, client, from_env), options)

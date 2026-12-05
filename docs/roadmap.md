@@ -96,81 +96,43 @@ weakening assertions. The candidate images were not rebuilt.
 - [ ] Complete the Deploy/SI rollout after restoring the disk-space prerequisite.
 - [ ] Publish the alternating-row follow-up in a separate immutable patch release.
 
-### Next development priority: Docker Storage Monitor (proposed)
+### Docker Storage Monitor — development implementation, 5 December 2026
 
-After completing the bilingual web dashboard, prioritize a read-only Docker
-storage monitoring module for the standalone Community agent. This addresses
-observed staging-disk pressure during deployment and backups without treating
-host cleanup as a monitoring side effect. **Not implemented, released, deployed,
-or enabled**; acceptance and compatibility review are still required.
+The first read-only implementation adds independently bounded collection,
+explicit filesystem allow-lists, Docker category accounting, optional host
+CPU/RAM pressure, threshold episodes, API/CLI/Prometheus and the FR/EN panel.
+Shared image layers are not summed twice; unsupported/unknown values stay
+unknown. The socket proxy adds only an opt-in GET /system/df. No cleanup or
+provisioning is performed. See [user guide](storage.md),
+[guide français](storage-fr.md) and [qualification record](storage-review.md).
 
-- [ ] Audit the existing disk/inode/volume checks, Docker API access via the
-  filtered socket, Prometheus/Grafana metrics, and DWho/HTTPdis/Sonicprobe
-  capabilities before adding a storage collector. Keep CLI, HTTP, web and
-  scheduled monitoring on the same application service.
-- [ ] Report bounded host filesystem space/inode pressure and Docker's aggregate
-  image, writable-layer, container, volume and build-cache usage. Distinguish
-  active, unused and *potentially* reclaimable storage; Docker's reported
-  reclaimable bytes are an estimate, not a promise of safely removable files.
-- [ ] Provide per-container writable-layer usage and age for stopped containers
-  only when the local Docker API and permissions support it. Separate shared
-  image layers from unique size to avoid double counting. Identify missing
-  privileges, unsupported storage drivers and unavailable metrics explicitly.
-- [ ] Expose historical trends, configurable threshold alerts, and concise
-  operator diagnostics in the FR/EN web interface, CLI and Prometheus where
-  appropriate. Avoid unbounded scans or storing per-file inventories. Use
-  rate-limited collection and bounded cardinality; do not block regular health
-  monitoring when the storage collector fails.
-- [ ] Document independent deployment-staging inspections and the separate
-  host-maintenance jobs for Demo and Honorata. These remain host-specific
-  GitHub Actions/cron responsibilities, not implicit Docker data managed by
-  the open-source agent. Detect stale successful and failed deployment staging,
-  but preserve active jobs and recovery/rollback evidence.
-- [ ] Develop a generic **CI/CD supervision mode** for persistent self-hosted
-  runner servers, regardless of CI platform. GitLab Runner and GitHub Actions
-  self-hosted runners are integration examples, not names of product features
-  or required dependencies. No platform token, vendor cloud, Centrex service
-  or expanded Docker privileges are required for host-level monitoring.
-- [ ] Monitor transient job-container churn, stopped/abandoned containers,
-  image/build-cache growth, writable layers, CPU/RAM pressure, host disk space,
-  inodes and recovery after runner failures. Distinguish active jobs from
-  inactive resources using supported runtime metadata; never assume stopped
-  containers or unused images are safe to delete.
-- [ ] Include the standalone Monit-Docker agent in the default provisioning
-  baseline for persistent CI/CD runner hosts, rather than launching it in each
-  short-lived job. Qualify startup, restart/reboot recovery, local alerts,
-  monitored Docker access and upgrades on representative runner hosts.
-- [ ] Reuse existing Monit-Docker authorized actions for an optional,
-  platform-independent incident response: alert on a runaway or wedged job
-  container, correlate the specific container/job and offer a reviewed stop
-  or restart where supported. Never kill a legitimate active job or remove
-  its image based solely on resource pressure. Keep protected targets,
-  scoped grants, maintenance windows, cooldowns, budgets and audit enforced
-  at the server. Automatic remediation requires a separately enabled policy
-  with fresh confirmation that the job is no longer legitimately active.
-- [ ] Document CI runner lifecycle and cleanup integration with platform
-  examples (such as GitLab Docker executor) without coupling the agent to
-  those platforms. Monitoring complements the runner's own cleanup and must
-  preserve concurrent jobs, shared caches and rollback artifacts.
-- [ ] Do not install a persistent agent inside ephemeral GitLab/GitHub CI
-  jobs; install it on the long-lived runner host and keep per-job cleanup
-  within the CI/CD workflow.
-- [ ] Start with **read-only monitoring and alerts**. Any later cleanup is a
-  separately reviewed, opt-in capability with a dry-run listing, exact object
-  identity, explicit operator approval, revalidation, audit, maintenance/backup
-  locks and protection of rollback image digests. Never use a broad
-  `rm -rf *`, `docker system prune`, automatic volume pruning or deletion of
-  Restic snapshots; exact-path `find` selection alone is not authorization.
-- [ ] Test overlay2/containerd and alternate Docker storage drivers, image
-  reuse/deduplication, stopped vs. running containers, changing Docker state,
-  access denied/daemon unavailable, storage exhaustion, retention boundaries,
-  security of filtered-socket permissions, alert deduplication and installation
-  upgrade/rollback. Verify no unexpected Docker actions in read-only mode.
+- [x] Inventory existing disk/inode/container runtime checks and shared libraries.
+- [x] Implement the read-only collector and shared application service with
+  configured time, byte, record, frequency and label bounds.
+- [x] Implement CLI, additive API v1 data, Prometheus, FR/EN web presentation,
+  fresh threshold alerts and adjacent-sample growth observations.
+- [x] Add automated failure, accounting, isolation, translation and browser tests,
+  plus the Docker/proxy CI rehearsal. Inspect their current run before acceptance.
+- [ ] Qualify the exact candidate and its artifacts across supported engines,
+  including overlay2/containerd behavior and daemon-side collection cost.
+- [ ] Qualify persistent CI/CD hosts: concurrent jobs, cache/image growth, runtime
+  resource pressure, daemon failures, runner restart/reboot and recovery.
+- [ ] Add persistent-host provisioning through a separately scoped SI/Deploy PR.
+  Keep GitLab/GitHub integration optional and install on the durable host, never
+  inside ephemeral jobs. Do not infer job abandonment from stopped containers.
+- [ ] Publish the next minor release only after its candidate/upgrade gates and
+  applicable publication authorization; update affected website/demo surfaces.
 
-**Release order:** complete the bilingual dashboard first, then implement and
-qualify Docker Storage Monitor; separately finish the already pending real-model
-and physical push-notification acceptance work. Do not silently include a storage
-cleanup daemon in the existing 2.0.2 release.
+**Not published or deployed.** The proposed release line is 2.2.0; development
+merges retain existing immutable release metadata. The 2.1.1rc1 maintenance candidate and existing
+fix work remain separate; its immutable tag must exist before this merge. The live demo was read-only checked on 5 December and
+still reports 2.0.3, ready. This does not establish available deployment disk space.
+
+Independent staging-directory inspections and backup/maintenance policy remain
+host operations. Any cleanup or automated response is a distinct, explicitly
+reviewed opt-in project with identity revalidation and server-side protections.
+No prune, volume/image deletion, snapshot removal or rollback cleanup belongs to
+this monitoring module. Real-model and physical-device acceptance remain open.
 
 ### Acceptance work for delivered capabilities
 

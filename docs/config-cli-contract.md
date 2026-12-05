@@ -338,3 +338,9 @@ do not complete every milestone in the 1.0 roadmap.
 ## Optional SQLite authentication (candidate)
 
 The opt-in `serve --auth-db PATH --auth-origin HTTPS_ORIGIN` configuration and offline `auth` administration/migration commands are described in the [authentication guide](authentication.md). Available since 2.0.0. Legacy authentication flags cannot be mixed with SQLite mode; omitted `--auth-db` preserves the current mode.
+
+## Optional storage collection (development)
+
+The additive `storage` YAML section and `storage --output json|text` command are
+documented in [storage monitoring](storage.md). Existing resources, selectors,
+CLI exit codes and named-job modes retain their contracts.

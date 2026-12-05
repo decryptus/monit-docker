@@ -116,3 +116,15 @@ select:focus-visible {outline:3px solid #369cff;outline-offset:3px}
  .log-event-heading {padding-right:0}
  .log-event summary {position:static;display:inline-block;margin-top:8px}
 }
+
+.storage-panel { margin: 2rem 0; padding: 1.25rem; background: #fff; border: 1px solid #d3dfeb; border-radius: 1rem; }
+.storage-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 1rem; }
+.storage-grid article { background: #f0f7ff; padding: 1rem; border-radius: .75rem; min-width: 0; }
+.storage-panel h3 { overflow-wrap: anywhere; }
+.storage-panel dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .5rem; }
+.storage-panel dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+.storage-alerts { color: #854000; }
+.storage-alerts [data-severity="critical"] { color: #a41624; font-weight: 700; }
+#storage-containers code { overflow-wrap: anywhere; }
+#storage-container-details summary { padding: .8rem 0; cursor: pointer; }
+#storage-container-details summary:focus-visible { outline: 3px solid #1368bd; }

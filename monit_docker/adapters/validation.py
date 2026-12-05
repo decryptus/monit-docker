@@ -14,7 +14,7 @@ from monit_docker.adapters.command_config import COMMAND_FIELDS, validate_comman
 from monit_docker.adapters.scenarios import SCENARIO_FIELDS, SCENARIO_NAME, validate_scenario
 
 _CONFIG_FIELDS = frozenset(('general', 'vars', 'clients', 'ctn-groups', 'dir-groups',
-                            'conditions', 'commands', 'scenarios')) | COMMAND_FIELDS.keys()
+                            'conditions', 'commands', 'scenarios', 'storage')) | COMMAND_FIELDS.keys()
 _ENTRY_REQUIRED = {'client': 'config', 'ctn-group': 'match', 'dir-group': 'paths',
                    'condition': 'expr', 'command': 'exec', 'scenario': None}
 _VALIDATED_SECTIONS = (('clients', 'client'), ('ctn-groups', 'ctn-group'),
@@ -23,6 +23,7 @@ _VALIDATED_SECTIONS = (('clients', 'client'), ('ctn-groups', 'ctn-group'),
 _ALIAS_NAME = re.compile(r'[a-zA-Z][a-zA-Z0-9_.-]{0,64}')
 _ENTRY_VARIABLES = frozenset(('vars', '@import_vars'))
 CONFIG_SCHEMA = xys.load('''
+storage?: !~~callback(monit_docker.config.mapping) null
 stats?: !~~callback(monit_docker.config.mapping) null
 monit?: !~~callback(monit_docker.config.mapping) null
 cron?: !~~callback(monit_docker.config.mapping) null
@@ -126,7 +127,10 @@ def check_configuration(conffile, inline=None, selectors=None, selected_groups=(
 
 def validate_configuration(config, selectors=None, selected_groups=(), client=None,
                            from_env=False, expressions=(), check_command_rules=False):
+    from monit_docker.domain.storage import storage_options
     mapping(config, 'configuration')
+    mapping(config.get('storage', {}), 'storage')
+    checked('storage', lambda: storage_options(config.get('storage')))
     require(not set(config) - _CONFIG_FIELDS, 'configuration', 'unknown top-level section')
     for section, kind in _VALIDATED_SECTIONS:
         CheckedConfiguration._entries(config.get(section, {}), kind)

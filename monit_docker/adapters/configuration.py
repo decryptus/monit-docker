@@ -137,6 +137,8 @@ class Configuration(object):
             if conf.get(key):
                 self._common_conf[key] = dict(conf[key])
         result = {mode: conf[mode] for mode in COMMAND_FIELDS if mode in conf}
+        if 'storage' in conf:
+            result['storage'] = self._render_conf_object(conf['storage'], self._common_conf)
         for key, kind, section in _CONFIG_SECTIONS:
             if not include_rules and key in ('conditions', 'commands'):
                 continue

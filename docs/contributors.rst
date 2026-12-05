@@ -10,6 +10,7 @@ For installation and operation, return to :doc:`/index`.
 
    contributing
    architecture
+   storage-review
    architecture-review-2026-09-27
    beta-decisions
    shared-terminal

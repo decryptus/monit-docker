@@ -37,6 +37,16 @@
 <p class="empty" data-ui-text="web.waiting_for_fresh_measurements" id="empty">Waiting for fresh measurements…</p>
 <p class="section-note" data-ui-text="web.read_only_access_no_action_can_be_triggered_from_this_page" id="mode">Read-only access. No action can be triggered from this page.</p>
 </section>
+<section id="storage-panel" class="storage-panel" aria-labelledby="storage-title" hidden>
+<div class="section-heading"><h2 id="storage-title" data-ui-text="storage.title">Docker storage</h2><span id="storage-state" role="status"></span></div>
+<p data-ui-text="storage.intro">Read-only observations. Potentially reclaimable space is not a deletion recommendation.</p>
+<p id="storage-age"></p><ul id="storage-alerts" class="storage-alerts"></ul>
+<div id="storage-filesystems" class="storage-grid"></div>
+<div id="storage-host"></div><p id="storage-docker-state"></p>
+<div id="storage-categories" class="storage-grid"></div>
+<p class="section-note" data-ui-text="storage.overlap">Category totals can overlap.</p>
+<details id="storage-container-details"><summary data-ui-text="storage.details">Writable container layers (up to 50 shown)</summary><div id="storage-containers"></div></details>
+</section>
 <section aria-labelledby="activity-title" class="activity" hidden="">
 <div class="section-heading"><div><h2 data-ui-text="web.manual_activity" id="activity-title">Manual activity</h2><p data-ui-text="web.up_to_32_recent_requests_cleared_when_the_agent_restarts">Up to 32 recent requests · cleared when the agent restarts</p></div></div>
 <ol id="activity"></ol><p class="empty" data-ui-text="web.no_manual_actions_in_this_session" id="no-activity">No manual actions in this session.</p>

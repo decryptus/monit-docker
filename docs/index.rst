@@ -21,6 +21,8 @@ For installation and the command reference, see the
    cron
    trigger-delay
    filesystems
+   storage
+   storage-fr
    access-checks
    healthchecks
    runtime-checks

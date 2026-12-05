@@ -79,6 +79,7 @@ jobs:
           node ui/tests/incident.cjs
           node ui/tests/auth.cjs
           node ui/tests/localization.cjs
+          node ui/tests/storage.cjs
       - uses: actions/upload-artifact@v7
         if: always()
         with:

@@ -380,3 +380,10 @@ Journal schemas remain independent of HTTP route and application versions.
 ## Optional SQLite authentication candidate
 
 The opt-in [account/session API](authentication.md) requires `--auth-db` and an exact HTTPS origin. It replaces legacy proxy secrets for that instance. This addition is part of the 2.0.0 contract.
+
+## Optional storage snapshot (development)
+
+When explicitly enabled, `/v1/status` adds `storage`, with independent freshness
+and source states. Requests read its bounded cache without collecting. The
+existing status authorization applies; storage observes the whole selected
+daemon, not the container selector subset. See [storage monitoring](storage.md).

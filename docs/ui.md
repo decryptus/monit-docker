@@ -339,3 +339,10 @@ Version 2.0.0 provides optional [incident assistance](incident-ai.md#optional-we
 For opt-in local accounts, browser sessions and migration from htpasswd, see
 [authentication and migration](authentication.md) or the [French guide](authentication-fr.md).
 Use matching agent/UI images, 2.0.0 or later (current release: 2.1.1).
+
+## Optional storage panel (development)
+
+Enabling [storage monitoring](storage.md) adds an FR/EN panel for filesystem
+pressure, Docker categories, host resources and bounded writable-layer details.
+Its freshness is independent of container monitoring. Unknown values stay unknown;
+stale/disconnected values are hidden. The panel has no mutation controls.
