@@ -1,7 +1,9 @@
 version: 2
 updates:
   - package-ecosystem: pip
-    directory: /
+    directories:
+      - /
+      - /examples/monitoring/redis-webhook
     schedule:
       interval: weekly
     versioning-strategy: increase-if-necessary
@@ -14,6 +16,8 @@ updates:
     directories:
       - /
       - /ui
+      - /examples/socket-proxy
+      - /examples/monitoring/redis-webhook
     schedule:
       interval: weekly
     groups:
