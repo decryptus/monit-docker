@@ -1,6 +1,6 @@
-# Monit-Docker 2.2.0rc1 — candidate preparation
+# Monit-Docker 2.2.0rc1 — read-only storage candidate
 
-**Prepared, not published or operationally qualified.** This candidate introduces
+**Pre-release for qualification; not a stable release.** This candidate introduces
 optional, read-only Docker storage and host filesystem monitoring. It reports
 capacity/inodes, Docker categories and writable layers, optional Linux host
 CPU/RAM pressure, threshold episodes and adjacent-sample growth through the CLI,
@@ -9,7 +9,7 @@ API v1, Prometheus and the French/English dashboard.
 Storage is disabled by default. Configuration is additive; existing rules,
 accounts, sessions, state and audit formats do not change. Preserve all of them
 and retain the previous agent/UI images for rollback. Use matching **2.2.0rc1
-agent and UI images** only after their pre-release publication. Stable install
+agent and UI images** for qualification. Stable install
 examples intentionally retain the current published stable pins.
 
 To enable the feature, follow [the storage guide](storage.md). Mount only the
@@ -24,11 +24,11 @@ Before stable publication, qualify exact registry digests through the existing
 installation/upgrade and published-image gates, plus representative storage
 engines and persistent CI runner failure/recovery/load checks. This candidate
 does not validate real-model AI quality or physical mobile notification receipt.
-No production deployment is part of this preparation.
+Candidate publication does not deploy it to production.
 
 ## Français
 
-**Candidate préparée, non publiée et non qualifiée en exploitation.** Elle ajoute
+**Préversion destinée à la qualification ; ce n’est pas une version stable.** Elle ajoute
 la surveillance facultative du stockage Docker et des systèmes de fichiers en
 lecture seule : capacité/inodes, catégories Docker, couches inscriptibles,
 pression CPU/RAM Linux facultative, alertes dédupliquées et évolution entre deux
@@ -36,7 +36,7 @@ mesures, via CLI, API v1, Prometheus et tableau de bord français/anglais.
 
 Le module est désactivé par défaut. Les formats des règles, comptes, sessions,
 état et journaux ne changent pas : les conserver avec les images précédentes
-pour le retour arrière. Après publication de la préversion, utiliser les images
+pour le retour arrière. Pour la qualification, utiliser les images
 **agent et interface 2.2.0rc1** ensemble. Les exemples stables gardent leurs versions
 publiées. Voir le [guide français](storage-fr.md) pour l'activation.
 
