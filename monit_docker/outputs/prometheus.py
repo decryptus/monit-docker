@@ -89,4 +89,6 @@ def render_metrics(data):
         metric('container_' + field, 'gauge', 'Kernel access check for the configured probe identity (1 allowed, 0 denied).',
                [(labels(c) + (('group', sample['group']), ('path', sample['path'])), sample[field])
                 for c in containers for sample in c.get('filesystems', ()) if sample.get(field) is not None])
+    from monit_docker.outputs.storage_metrics import storage_metrics
+    storage_metrics(data.get('storage'), metric)
     return '\n'.join(lines) + '\n'

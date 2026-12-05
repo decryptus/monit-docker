@@ -23,6 +23,7 @@ var id = regexp.MustCompile("^[0-9a-f]{64}$")
 var version = regexp.MustCompile("^v1\\.[1-9][0-9]{1,2}$")
 
 type policy struct {
+	storage         bool
 	exec, lifecycle map[string]bool
 	client          *http.Client
 }
@@ -93,7 +94,8 @@ func (p policy) allowed(r *http.Request) bool {
 	case 2:
 		return get && (path[1] == "events" || path[1] == "version" || path[1] == "_ping")
 	case 3:
-		return get && path[1] == "containers" && path[2] == "json"
+		return get && ((path[1] == "containers" && path[2] == "json") ||
+			(p.storage && path[1] == "system" && path[2] == "df" && r.URL.RawQuery == ""))
 	case 4:
 		target, operation := path[2], path[3]
 		switch path[1] {
@@ -135,7 +137,7 @@ func main() {
 	transport := &http.Transport{DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
 		return dialer.DialContext(ctx, "unix", socket)
 	}, ResponseHeaderTimeout: 30 * time.Second}
-	p := policy{targets("EXEC_TARGETS"), targets("LIFECYCLE_TARGETS"), &http.Client{Transport: transport, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
+	p := policy{os.Getenv("STORAGE_READ") == "1", targets("EXEC_TARGETS"), targets("LIFECYCLE_TARGETS"), &http.Client{Transport: transport, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
 	proxy := &httputil.ReverseProxy{Transport: transport, FlushInterval: -1, Rewrite: func(pr *httputil.ProxyRequest) {
 		pr.Out.URL.Scheme = "http"
 		pr.Out.URL.Host = "docker"

@@ -190,6 +190,7 @@ jobs:
       - name: Validate optional socket proxy against the Docker daemon
         run: |
           test -z "$(gofmt -l examples/socket-proxy/main.go)"
+          go test examples/socket-proxy/main.go examples/socket-proxy/main_test.go
           bash .github/scripts/check-socket-proxy.sh
       - name: Start the documented stack
         run: |

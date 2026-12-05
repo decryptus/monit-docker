@@ -16,3 +16,11 @@ dont la langue se règle séparément.
 
 Pour installer l’interface, suivre le [démarrage Compose](compose-quickstart-fr.md).
 Les [options avancées](ui.md) décrivent les contrôles et accès au journal.
+
+## Panneau de stockage facultatif (développement)
+
+La [surveillance du stockage](storage-fr.md) ajoute un panneau FR/EN : pression
+disque/inodes, catégories Docker, ressources hôte et détails bornés des couches
+inscriptibles. Sa fraîcheur est indépendante des conteneurs. Les inconnues restent
+explicites ; les valeurs périmées ou déconnectées sont masquées. Aucune commande
+de modification n’est ajoutée.

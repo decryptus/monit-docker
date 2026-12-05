@@ -188,6 +188,7 @@ function renderVersion() {
 }
 function render() {
   renderVersion();
+  renderStorage();
   $('journal-link').hidden = !connected || !data?.audit_enabled;
   const ready = connected && data?.ready;
   const items = ready ? data.containers : [];
@@ -412,3 +413,77 @@ document.addEventListener('monit-language', () => {
   translateIncident();
   if ($('ai-dialog').open && !incidentPending) previewIncident();
 });
+
+
+const STORAGE_CATEGORIES = ['images', 'containers', 'volumes', 'build_cache'];
+const STORAGE_DISPLAY_FIELDS = [
+  ['total_bytes','total'], ['active_bytes','active'], ['unused_bytes','unused'],
+  ['unique_active_bytes','unique_active'], ['unique_unused_bytes','unique_unused'],
+  ['shared_bytes','shared'], ['reclaimable_bytes','reclaimable']
+];
+function renderStorage() {
+  const panel = $('storage-panel'), sample = data?.storage;
+  panel.hidden = !sample?.enabled;
+  if (panel.hidden) return;
+  const S = (key, values) => window.MonitAIText.t('storage.' + key, values);
+  const state = connected ? sample.state : 'unavailable';
+  const fresh = connected && ['ok','partial'].includes(state);
+  const measured = value => Number.isFinite(value) ? (value < 0 ? '−' : '') + bytes(Math.abs(value)) : S('unknown');
+  $('storage-state').textContent = S('states.' + state);
+  $('storage-age').textContent = S('collected', {time: date(sample.collected_at), age: number(sample.age_seconds)});
+  const alerts = $('storage-alerts'); alerts.replaceChildren();
+  for (const alert of fresh ? sample.alerts || [] : []) {
+    const item = node('li', '', S('alert', {severity:S(alert.severity), name:alert.filesystem,
+      resource:S('resources.' + alert.resource), value:percent(alert.value)}));
+    item.dataset.severity = alert.severity; alerts.append(item);
+  }
+  const filesystems = $('storage-filesystems'); filesystems.replaceChildren();
+  for (const row of fresh ? sample.filesystems : []) {
+    const card = node('article'); card.append(node('h3', '', row.name), node('p', '', S('states.' + row.state)));
+    const list = node('dl');
+    for (const [label, value] of [['disk',percent(row.disk_percent)],['inodes',percent(row.inode_percent)],
+      ['total',measured(row.disk_total)],['available',measured(row.disk_available)]]) {
+      list.append(node('dt','',S(label)), node('dd','', row.state === 'ok' ? value : S('unknown')));
+    }
+    card.append(list); filesystems.append(card);
+  }
+  const host = $('storage-host'); host.replaceChildren();
+  if (fresh && sample.host && sample.host.state !== 'disabled') {
+    host.append(node('h3','',S('host')), node('p','',S('states.'+sample.host.state)), node('p','',S('host_note')));
+    const list = node('dl');
+    for (const [label, value] of [['cpu',sample.host.cpu_percent], ['memory',sample.host.memory_percent]]) {
+      list.append(node('dt','',S(label)), node('dd','', Number.isFinite(value) ? percent(value) : S('unknown')));
+    }
+    host.append(list);
+  }
+  $('storage-docker-state').textContent = S('states.' + (fresh ? sample.docker.state : state));
+  const categories = $('storage-categories'); categories.replaceChildren();
+  for (const name of fresh ? STORAGE_CATEGORIES : []) {
+    const row = sample.docker.categories[name]; if (!row) continue;
+    const card = node('article'); card.dataset.category = name;
+    card.append(node('h3','',S('categories.'+name)), node('p','',S('states.'+row.state)));
+    const list = node('dl');
+    for (const [field,label] of STORAGE_DISPLAY_FIELDS) {
+      if (!(field in row)) continue;
+      list.append(node('dt','',S(label)),node('dd','',measured(row[field])));
+    }
+    for (const [field,label] of [['active_count','active'],['unused_count','unused']]) {
+      list.append(node('dt','',S(label)),node('dd','',row[field] == null ? S('unknown') : S('category_count',{count:row[field]})));
+    }
+    card.append(list);
+    if (row.unsupported_driver_count) card.append(node('p', '', S('unsupported_volumes', {count:row.unsupported_driver_count})));
+    const trend = sample.trends?.[name];
+    if (trend) card.append(node('p','',S('growth',{bytes:measured(trend.delta_bytes),seconds:number(trend.elapsed_seconds)})));
+    categories.append(card);
+  }
+  const details = $('storage-containers'); details.replaceChildren();
+  const containers = fresh ? sample.docker.containers || [] : [];
+  $('storage-container-details').hidden = containers.length === 0;
+  for (const row of [...containers].sort((a,b)=>(b.writable_bytes??-1)-(a.writable_bytes??-1)).slice(0,50)) {
+    const item = node('p','');
+    item.append(node('code','',row.id), node('span','', ' · ' + measured(row.writable_bytes)),
+      node('span','', ' · ' + window.MonitAIText.t('states.' + row.state, {defaultValue:row.state})),
+      node('span','', ' · ' + S('created',{time:row.created_at == null ? S('unknown') : new Date(row.created_at*1000).toLocaleString(window.MonitAIText.language)})));
+    details.append(item);
+  }
+}

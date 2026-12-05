@@ -341,5 +341,63 @@
     "alert_name": "alert name",
     "alert_status": "alert status",
     "delivery_status": "delivery status"
+  },
+  "storage": {
+    "title": "Docker storage",
+    "intro": "Read-only observations. Potentially reclaimable space is not a deletion recommendation.",
+    "collected": "Collected {{time}} · age {{age}} s",
+    "unknown": "Unknown",
+    "filesystems": "Filesystems",
+    "disk": "Disk used",
+    "inodes": "Inodes used",
+    "total": "Total",
+    "available": "Available",
+    "active": "Active / referenced",
+    "unused": "Unused / stopped",
+    "reclaimable": "Potentially reclaimable",
+    "unique_active": "Unique active layers",
+    "unique_unused": "Unique unused layers",
+    "shared": "Shared cache",
+    "bytes": "{{value}}",
+    "growth": "Change since previous sample: {{bytes}} over {{seconds}} s",
+    "warning": "Warning",
+    "critical": "Critical",
+    "alert": "{{severity}} · {{name}} · {{resource}}: {{value}}",
+    "host": "Agent host",
+    "host_note": "Linux host view; container CPU/RAM limits are monitored separately.",
+    "cpu": "CPU",
+    "memory": "Memory",
+    "details": "Writable container layers (up to 50 shown)",
+    "created": "Created {{time}}",
+    "overlap": "Category totals can overlap. Shared image layers are counted once by Docker; unique layers exclude shared bytes. Container sizes exclude image root filesystems. Build-cache sizes may overlap images.",
+    "categories": {
+      "images": "Images",
+      "containers": "Writable container layers",
+      "volumes": "Volumes",
+      "build_cache": "Build cache"
+    },
+    "states": {
+      "disabled": "Disabled",
+      "pending": "Waiting for collection",
+      "ok": "Available",
+      "partial": "Partially available",
+      "stale": "Stale measurement",
+      "permission_denied": "Permission denied",
+      "unsupported": "Not supported",
+      "unavailable": "Unavailable",
+      "timeout": "Collection timed out",
+      "response_too_large": "Response limit exceeded",
+      "invalid_response": "Invalid observation"
+    },
+    "resources": {
+      "disk_percent": "Disk",
+      "inode_percent": "Inodes",
+      "cpu_percent": "CPU",
+      "memory_percent": "Memory"
+    },
+    "category_count_one": "{{count}} object",
+    "category_count_other": "{{count}} objects",
+    "unsupported_volumes_one": "{{count}} volume uses an unsupported driver.",
+    "unsupported_volumes_other": "{{count}} volumes use unsupported drivers."
   }
 }

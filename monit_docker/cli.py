@@ -613,7 +613,7 @@ class MonitDockerSubCmdServe(MonitDockerSubCmdStats):
         assistant = build_incident_assistant(getattr(self.options, 'ai_config', None), self.audit)
         monitor = MonitorService(self.application.cycle, self.options.interval, self.options.stale_after,
                                  manual_actions=actions, notification_audit=notifications, audit_reader=reader,
-                                 incident_assistant=assistant)
+                                 incident_assistant=assistant, storage=self.application.storage)
         from monit_docker.composition import build_authentication
         auth = build_authentication(self.options.auth_db, self.options.auth_origin, self.options.mobile_push)
         try:
@@ -621,6 +621,46 @@ class MonitDockerSubCmdServe(MonitDockerSubCmdStats):
         finally:
             if auth is not None:
                 auth.accounts.close()
+
+
+class MonitDockerSubCmdStorage(object):
+    CMD_NAME = 'storage'
+    CMD_HELP = 'collect read-only Docker and configured filesystem storage'
+
+    def __init__(self, options):
+        self.options = options
+
+    @classmethod
+    def load_subcmd_parser(cls, subparsers):
+        parser = subparsers.add_parser(cls.CMD_NAME, help=cls.CMD_HELP)
+        parser.add_argument('--output', choices=('json', 'text'), default='json')
+
+    @classmethod
+    def valid_subcmd_parser(cls, parser, options):
+        pass
+
+    def __call__(self):
+        from monit_docker.adapters.validation import CheckedConfiguration, validate_configuration, ConfigurationCheckError
+        from monit_docker.composition import build_storage
+        try:
+            config = CheckedConfiguration(self.options.conffile, MONIT_DOCKER_CONFIG).load(allow_missing=True)
+            validate_configuration(config, client=self.options.client, from_env=self.options.client_from_env)
+        except ConfigurationCheckError as error:
+            raise MonitoringError(110, str(error)) from None
+        service = build_storage(config, self.options.client, self.options.client_from_env)
+        if service is None:
+            raise MonitoringError(110, 'Enable storage in YAML before collecting')
+        try:
+            service.refresh()
+            result = service.status()
+        finally:
+            service.collector.close()
+        if self.options.output == 'json':
+            write_json(result)
+        else:
+            from monit_docker.outputs.storage import storage_text
+            print(storage_text(result))
+        return 0 if result['state'] == 'ok' else 115
 
 
 class MonitDockerSubCmdCheckConfig(object):
@@ -762,6 +802,7 @@ _SUBCMDS['check-config'] = MonitDockerSubCmdCheckConfig
 _SUBCMDS['serve'] = MonitDockerSubCmdServe
 _SUBCMDS['cron'] = MonitDockerSubCmdCron
 _SUBCMDS['monit'] = MonitDockerSubCmdMonit
+_SUBCMDS['storage'] = MonitDockerSubCmdStorage
 _SUBCMDS['stats'] = MonitDockerSubCmdStats
 
 
@@ -770,7 +811,7 @@ def main(options):
     Main function
     """
     # Resolve named jobs before setup; offline commands need no logging or Docker.
-    if options.subcommand in ('auth', 'explain', 'tui', 'check-config', 'audit-export', 'audit-send', 'audit-migrate', 'restart-reset', 'maintenance', 'run', 'scenario'):
+    if options.subcommand in ('storage', 'auth', 'explain', 'tui', 'check-config', 'audit-export', 'audit-send', 'audit-migrate', 'restart-reset', 'maintenance', 'run', 'scenario'):
         try:
             return _SUBCMDS[options.subcommand](options)()
         except (MonitoringError, OSError, ValueError) as error:
@@ -864,7 +905,7 @@ def run_scenario(outer, inline=None):
     def operation():
         app = build_application(job, config=config, use_rules=job.subcommand != 'stats')
         if job.subcommand == 'serve':
-            run_server(MonitorService(app.cycle, job.interval, job.stale_after), job.bind, job.port)
+            run_server(MonitorService(app.cycle, job.interval, job.stale_after, storage=app.storage), job.bind, job.port)
         else:
             app.run_once(on_snapshot=lambda snapshot: scenario_output(snapshot, job),
                          on_action=MonitDockerSubCmdStats._output_action)

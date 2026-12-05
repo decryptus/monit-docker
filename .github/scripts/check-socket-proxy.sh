@@ -37,6 +37,10 @@ def denied(method, path, body=None):
     assert response.status_code == 403, (method, path, response.status_code)
 
 denied('POST', '/containers/create', {})
+for path in ('/images/prune', '/volumes/prune', '/containers/prune', '/build/prune'):
+    denied('POST', path)
+if mode != 'storage':
+    denied('GET', '/system/df')
 denied('DELETE', '/containers/' + target)
 denied('POST', '/containers/' + other + '/restart')
 denied('POST', '/containers/' + other + '/exec', {'Cmd': ['true']})
@@ -71,3 +75,22 @@ docker exec "$agent" monit-docker --id "$target" monit --cmd stop
 test "$(docker inspect -f '{{.State.Running}}' "$target")" = false
 docker exec "$agent" monit-docker --id "$target" monit --cmd start
 test "$(docker inspect -f '{{.State.Running}}' "$target")" = true
+
+# Opt-in aggregate storage read; all mutation and archive routes stay denied.
+unset MONIT_PROXY_LIFECYCLE_TARGETS
+export MONIT_PROXY_STORAGE_READ=1
+"${stack[@]}" up -d --force-recreate --no-deps socket-proxy
+check_policy storage
+docker exec "$agent" sh -ec 'printf "storage:\n  enabled: true\n  timeout: 30\n" > /tmp/storage.yml'
+status=0
+docker exec "$agent" monit-docker -c /tmp/storage.yml storage --output json > /tmp/storage-result.json || status=$?
+# Some daemon versions omit unsupported/empty categories. Their partial result
+# is acceptable only after checking the actual observed categories below.
+if [ "$status" -ne 0 ] && [ "$status" -ne 115 ]; then exit "$status"; fi
+python3 - <<'CHECK'
+import json
+result = json.load(open('/tmp/storage-result.json'))
+assert result['docker']['categories']['images']['total_bytes'] is not None
+assert result['docker']['categories']['containers']['count'] >= 1
+assert result['docker']['categories']['volumes']['count'] is not None
+CHECK

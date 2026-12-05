@@ -31,6 +31,7 @@ services:
     group_add: ["${DOCKER_SOCKET_GID:?Set DOCKER_SOCKET_GID to the socket group ID}"]
     networks: [docker-api]
     environment:
+      STORAGE_READ: "${MONIT_PROXY_STORAGE_READ:-0}"
       EXEC_TARGETS: ${MONIT_PROXY_EXEC_TARGETS:-}
       LIFECYCLE_TARGETS: ${MONIT_PROXY_LIFECYCLE_TARGETS:-}
     volumes:

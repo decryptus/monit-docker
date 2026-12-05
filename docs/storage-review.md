@@ -1,0 +1,63 @@
+# Storage collector development and qualification
+
+## Scope and placement
+
+The new product-specific accounting and pressure policy live in core/storage;
+StorageService receives an injected collector and has no CLI, Docker or HTTP
+imports. CLI and API share it; HTTPdis routes/security and Sonicprobe's bounded
+HTTP worker pool remain unchanged. Configuration validation uses the existing
+Sonicprobe schema integration. The web reuses i18next and existing catalogs.
+
+Inspected installed shared components: DWho 0.3.70 (presentation), HTTPdis 0.7.2
+(transport/authentication), Sonicprobe 0.3.66 (workers/schema). None provides Docker
+layer accounting or cancellation of a blocking statvfs/Docker SDK call. The
+standard-library subprocess isolates the product's combined collection budget;
+no new dependency or shared-library change is required. The scheduler cannot
+accumulate children if kernel I/O remains uninterruptible.
+
+Docker accounting follows the Engine API v1.45 system/df schema. It avoids
+SizeRootFs/image-layer double counting and never claims complete reclaimability
+from insufficient shared-layer data. No mutation adapter is injected or invoked.
+
+## Compatibility and release boundary
+
+This is additive, opt-in development intended for **2.2.0**, with **2.2.0rc1** as
+the proposed first candidate. VERSION, RELEASE and published-image pins remain
+at 2.1.0, so an ordinary development merge cannot overwrite the immutable release
+or trigger an unqualified new publication. Prepare the version change only after
+candidate publication authorization and reconciliation with concurrent fixes.
+
+The existing mobile API contract is unchanged; the mobile delivery service's
+existing generic episode mechanism includes storage pressure. No mobile build is
+required by this additive status field. Physical push and real-model acceptance
+remain separate and open.
+
+The public website/manual and demo keep describing their published version.
+Their storage guide/screenshots should be synchronized only with a qualified
+release. No provisioning or production configuration changes are included.
+
+## Qualification matrix
+
+The 26 new Python tests, four translation-contract checks and FR/EN browser
+acceptance at 1440/390 px passed locally. Automated unit tests cover accounting (shared layers, unknowns, duplicates,
+changing resources, local/external volume drivers), capacity/inodes, thresholds,
+episode deduplication/recovery, subprocess timeout/reaping, service independence,
+CLI reads, HTTP authorization, metric cardinality/freshness and architecture.
+Browser acceptance covers FR/EN, desktop/phone widths, enlarged text, escaped
+identifiers, unknown/stale/failed measurements and the absence of mutation calls.
+The existing Docker/socket-proxy CI rehearsal also exercises opt-in /system/df
+and keeps prune, deletion, archive and other forbidden routes denied.
+
+Local full-suite execution is distinct from CI: this environment cannot open
+/sys with the existing filesystem-mode shell probe. Do not waive that regression;
+require the unchanged test to pass on the Linux CI workers. Docker integration
+requires a real daemon; the local environment has none.
+
+Still required before stable publication: review current-head CI and actual
+artifact inventories; run existing candidate/upgrade/published-acceptance gates
+against exact digests; compare overlay2/containerd on representative engines;
+measure daemon-side system/df cost under a large persistent-runner workload;
+qualify runner restart/reboot and prolonged monitoring on a disposable durable
+host. Fixture tests are not evidence of production runner or physical push
+acceptance. Observe jobs completing between samples separately: sampled counts
+cannot reconstruct every transient container or prove abandonment.

@@ -188,3 +188,9 @@ readiness and memory usage, including how missing data affects each alert.
 
 An [example Grafana dashboard](https://github.com/decryptus/monit-docker/blob/master/examples/grafana/monit-docker.json) is included;
 see [import instructions and panel descriptions](grafana.md).
+
+## Optional storage families (development)
+
+See [storage monitoring](storage.md) for independent freshness, bounded labels
+and accounting. `monit_docker_storage_` families are additive and appear only
+when enabled; stale measurements and unknown values are omitted.

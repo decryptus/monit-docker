@@ -2,7 +2,7 @@
 
 import copy
 import logging
-from threading import Lock
+from threading import Lock, Thread
 import time
 
 from monit_docker import __version__
@@ -13,7 +13,8 @@ LOG = logging.getLogger('monit-docker')
 
 class MonitorService(object):
     def __init__(self, cycle, interval=30, stale_after=90, clock=None, monotonic=None,
-                 manual_actions=None, notification_audit=None, audit_reader=None, incident_assistant=None):
+                 manual_actions=None, notification_audit=None, audit_reader=None, incident_assistant=None, storage=None):
+        self.storage = storage
         self.cycle = cycle
         self.interval = interval
         self.stale_after = stale_after
@@ -50,6 +51,8 @@ class MonitorService(object):
                                 else {'enabled': False})
         data['ai_enabled'] = self.incident_assistant is not None
         data['audit_enabled'] = self.audit_reader is not None
+        if self.storage is not None:
+            data['storage'] = self.storage.status()
         return data
 
     def _observe(self, decision):
@@ -92,6 +95,17 @@ class MonitorService(object):
                 self._data['cycles_total'] += 1
 
     def run(self, stop):
+        worker = Thread(target=self.storage.run, args=(stop,), name='monit-docker-storage', daemon=True) if self.storage else None
+        try:
+            if worker is not None:
+                worker.start()
+            self._run(stop)
+        finally:
+            stop.set()
+            if worker is not None:
+                worker.join(self.storage.options['timeout'] + 2)
+
+    def _run(self, stop):
         while not stop.is_set():
             self.run_cycle()
             if self.manual_actions:

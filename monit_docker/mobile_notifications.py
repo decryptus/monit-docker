@@ -18,6 +18,9 @@ def observation_episode(snapshot):
                      for row in snapshot.get('containers', [])
                      if not row.get('maintenance_active') and
                      (row.get('health') == 'unhealthy' or row.get('status') in ('dead', 'exited', 'restarting')))
+    storage = snapshot.get('storage') or {}
+    if storage.get('enabled') and storage.get('state') in ('ok', 'partial'):
+        signals += [('storage', a['filesystem'], a['resource'], a['severity']) for a in storage.get('alerts', [])]
     return hashlib.sha256(json.dumps(signals).encode()).hexdigest() if signals else None
 
 

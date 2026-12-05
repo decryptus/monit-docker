@@ -17,3 +17,5 @@
 /ui/tests/ export-ignore
 /ui/branding/ export-ignore
 /examples/monitoring/*.test.yml export-ignore
+
+/examples/socket-proxy/*_test.go export-ignore
