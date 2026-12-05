@@ -338,7 +338,7 @@ Version 2.0.0 provides optional [incident assistance](incident-ai.md#optional-we
 
 For opt-in local accounts, browser sessions and migration from htpasswd, see
 [authentication and migration](authentication.md) or the [French guide](authentication-fr.md).
-Use matching agent/UI images, 2.0.0 or later (current release: 2.1.0).
+Use matching agent/UI images, 2.0.0 or later (current release: 2.1.1).
 
 ## Optional storage panel (development)
 

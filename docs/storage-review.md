@@ -21,13 +21,12 @@ from insufficient shared-layer data. No mutation adapter is injected or invoked.
 
 ## Compatibility and release boundary
 
-This is additive, opt-in development intended for **2.2.0**, with **2.2.0rc1** as
-the proposed first candidate. The separate maintenance task advanced source metadata to 2.1.1rc1 in PR #172.
-This branch follows that metadata without changing any version or publication
-trigger. Merge only after that maintenance candidate has its immutable tag;
-otherwise the master workflow could publish storage under the maintenance version.
-Prepare the storage version change only after candidate publication authorization
-and reconciliation with the concurrent maintenance work.
+This is additive, opt-in development intended for **2.2.0**, with **2.2.0rc1**
+as the authorized first candidate. Maintenance **2.1.1** was published and its
+published images passed acceptance in run 47496556910 on 5 December 2026.
+This branch integrates that release and retains its metadata so the development
+merge does not republish it. Candidate identity is changed separately in PR #175.
+The candidate publication does not authorize 2.2.0 stable or a live deployment.
 
 The existing mobile API contract is unchanged; the mobile delivery service's
 existing generic episode mechanism includes storage pressure. No mobile build is
