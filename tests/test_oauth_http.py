@@ -91,6 +91,8 @@ class OAuthHttpTests(unittest.TestCase):
         status, headers, _ = self.request('/mcp', rpc, machine)
         self.assertEqual(status, 401)
         self.assertIn('resource_metadata=', headers['www-authenticate'])
+        self.assertIn('scope="status:read"', headers['www-authenticate'])
+        self.assertNotIn('audit:read', headers['www-authenticate'])
         self.actions.execute.assert_not_called()
 
     def test_consent_requires_browser_session_origin_and_csrf(self):

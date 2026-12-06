@@ -34,6 +34,12 @@ class OAuthTransport:
         self.service = OAuthServer(auth.accounts.store, auth.origin, auth.origin + '/mcp', READ_SCOPES, clients)
         self.clock, self.lock, self.window, self.count = clock, Lock(), clock(), 0
 
+    @property
+    def challenge(self):
+        # MCP clients prefer challenge scopes to their own configured defaults.
+        # Ask only for the baseline read; audit is an explicit additional grant.
+        return 'Bearer resource_metadata="%s/.well-known/oauth-protected-resource", scope="status:read"' % self.auth.origin
+
     def authenticate(self, handler):
         request = auth_request(handler)
         for header in _HEADERS:

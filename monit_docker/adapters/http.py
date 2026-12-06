@@ -67,13 +67,13 @@ class StatusHandler(httpdis.HttpReqHandler):
         response = json_response(dict(error = error), code)
         if code == 401:
             oauth = self.server.auth.oauth if self.server.auth else None
-            challenge = oauth.service.challenge if oauth else 'Bearer'
+            challenge = oauth.challenge if oauth else 'Bearer'
             response.add_header('WWW-Authenticate', challenge if urlsplit(self.path).path == '/mcp' else 'Session')
         if code == 429:
             response.add_header('Retry-After', '60')
         if (code == 403 and message == 'forbidden' and urlsplit(self.path).path == '/mcp'
                 and self.server.auth and self.server.auth.oauth):
-            response.add_header('WWW-Authenticate', self.server.auth.oauth.service.challenge + ', error="insufficient_scope"')
+            response.add_header('WWW-Authenticate', self.server.auth.oauth.challenge + ', error="insufficient_scope"')
         if code == 405:
             response.add_header('Allow', allowed_methods(urlsplit(self.path).path))
         self.end_response(response)

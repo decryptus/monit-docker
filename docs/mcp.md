@@ -193,7 +193,9 @@ at `/.well-known/oauth-protected-resource` (also `/mcp` beneath that path) and
 token exchange `/oauth/token`, and revocation `/oauth/revoke`. Machine requests
 use POST form bodies, no cookies or Authorization header; public clients use
 `client_id` and PKCE instead of a client secret. Send `resource` equal to the full
-MCP URL during authorization and token exchange. There is no cross-origin browser CORS.
+MCP URL during authorization and token exchange. Initial discovery requests only
+`status:read`, so viewer accounts can connect. Journal access requires the client to
+explicitly request `audit:read` as well. There is no cross-origin browser CORS.
 
 The user signs in with the existing account, sees the application, exact callback
 and requested read permissions in French or English, then chooses Authorize or

@@ -195,8 +195,10 @@ et `/.well-known/oauth-authorization-server`. Les chemins sont `/oauth/authorize
 `/oauth/token` et `/oauth/revoke`. Les échanges machine utilisent des formulaires
 POST, sans cookie ni en-tête Authorization. Les clients publics utilisent
 `client_id` et PKCE au lieu d’un secret client. Le paramètre `resource` doit être
-l’URL MCP complète lors de l’autorisation et de l’échange de jetons. Aucun CORS
-n’est ouvert pour les navigateurs d’une autre origine.
+l’URL MCP complète lors de l’autorisation et de l’échange de jetons. La découverte
+initiale demande uniquement `status:read`, pour permettre la connexion des lecteurs.
+L’accès au journal exige une demande explicite de `audit:read` par le client. Aucun
+CORS n’est ouvert pour les navigateurs d’une autre origine.
 
 L’utilisateur se connecte avec son compte, voit l’application, l’URL de retour
 exacte et les droits demandés en français ou anglais, puis choisit Autoriser ou
