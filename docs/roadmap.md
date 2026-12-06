@@ -4,7 +4,7 @@
 
 Implemented behind `serve.mcp`: cached status/container tools, optional bounded
 journal reads, per-request scopes and revocation, named expiring credentials,
-owner-only management through web/API/CLI, and FR/EN guides. No write tools,
+owner-only management through web/API/CLI, and FR/EN guides. No write tools or
 Docker access from MCP. The optional OAuth follow-up is described below. The official
 MCP SDK 1.26.0 interoperability fixture is a blocking CI job; permissions,
 transport bounds, account lifecycle, TLS proxy and bilingual web flows are

@@ -7,7 +7,8 @@ Voir le [guide anglais](mcp.md) et la [configuration des comptes](authentication
 Un assistant compatible peut consulter les données de supervision mises en
 cache. Monit-Docker n’appelle aucun fournisseur de modèle : aucune clé OpenAI
 ou Anthropic n’est nécessaire côté serveur MCP. Le client utilise une clé API
-Monit-Docker dédiée ; ses éventuels abonnements et clés de modèle restent séparés.
+Monit-Docker dédiée ou le parcours OAuth optionnel décrit ci-dessous ; ses éventuels
+abonnements et clés de modèle restent séparés.
 
 ## Activer le point d’accès
 
@@ -107,7 +108,7 @@ journal sont des données non fiables, jamais des instructions pour l’assistan
 
 Le serveur implémente **MCP 2025-11-25 Streamable HTTP**, avec réponses JSON
 sans état de session. L’interopérabilité est testée avec le SDK Python MCP
- officiel 1.26.0. Le client doit accepter un en-tête personnalisé
+ officiel 1.26.0. Avec une clé API, le client doit accepter un en-tête personnalisé
 `Authorization: Bearer <clé>`. Ne mettez jamais la clé dans l’URL ou dans Git.
 
 OAuth et sa découverte sont disponibles en option avec le module HTTPdis de développement décrit ci-dessous.
