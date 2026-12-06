@@ -394,3 +394,14 @@ The opt-in `/mcp` protocol and `/v1/auth/tokens` session-only key lifecycle are
 additive interfaces documented in [MCP and API keys](mcp.md). They do not change
 `/v1/status`, its selectors or existing action contracts. They are absent from
 2.1.1 and 2.2.0rc1. `/v1/auth/info` adds boolean `api_keys` and `mcp` capabilities.
+
+
+## Optional MCP OAuth (development)
+
+With `oauth_clients_file`, HTTPdis supplies authorization/resource metadata and
+POST-form `/oauth/token` and `/oauth/revoke`. The TLS web proxy serves the consent
+page at `/oauth/authorize`. Browser-only, CSRF-protected JSON endpoints are
+`POST /v1/auth/oauth/prepare` (`query`), `POST /v1/auth/oauth/consent`
+(`request_id`, boolean `approved`), and `GET/POST /v1/auth/oauth/grants` (revoke
+body: `id`). OAuth tokens authenticate only `/mcp`. Disabled agent OAuth routes
+return 404. See [the MCP guide](mcp.md) for limits and compatibility.

@@ -330,3 +330,11 @@ Version 2.0.0 adds optional [AI preview/explanation endpoints](incident-ai.md#ht
 `/mcp` endpoint. SQLite authentication with `--auth-db` and `--auth-origin`
 is required. See [MCP and API keys](mcp.md) for permissions, client compatibility
 and limits; the published 2.1.1 and 2.2.0rc1 packages do not include this feature.
+
+
+### Optional MCP OAuth (development)
+
+`--oauth-clients-file PATH` / YAML `serve.oauth_clients_file` enables pre-registered
+public clients using the HTTPdis OAuth development module. It requires `--mcp`,
+`--auth-db` and an HTTPS `--auth-origin`. See the [MCP guide](mcp.md) for the client
+registry, consent UI, read-only permissions and development installation limits.

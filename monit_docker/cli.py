@@ -483,6 +483,7 @@ class MonitDockerSubCmdServe(MonitDockerSubCmdStats):
         parser.add_argument('--metrics-token-file', help='require a dedicated Bearer secret to scrape /metrics')
         parser.add_argument('--notification-token-file', help='enable private Alertmanager audit webhook with a separate Bearer secret')
         parser.add_argument('--mcp', action=argparse.BooleanOptionalAction, help='enable read-only MCP with scoped SQLite API keys')
+        parser.add_argument('--oauth-clients-file', help='enable MCP OAuth with an explicit YAML public-client registry (HTTPdis OAuth candidate required)')
         parser.add_argument('--mobile-push', action=argparse.BooleanOptionalAction, help='enable optional generic Expo push delivery for registered devices')
         parser.add_argument('--auth-db', help='explicit private SQLite account/session database; replaces proxy authentication')
         parser.add_argument('--auth-origin', help='public HTTPS origin for browser sessions')
@@ -521,6 +522,9 @@ class MonitDockerSubCmdServe(MonitDockerSubCmdStats):
             parser.error('--dry-run requires --cmd or --cmd-if')
         if options.allow_maintenance and not options.allow_actions:
             parser.error('--allow-maintenance requires --allow-actions')
+        if options.oauth_clients_file and (not options.mcp or not options.auth_db
+                                          or not (options.auth_origin or '').startswith('https://')):
+            parser.error('--oauth-clients-file requires --mcp, --auth-db and an HTTPS --auth-origin')
         if options.auth_db:
             from httpdis.auth_browser import browser_origin
             try:
@@ -619,7 +623,7 @@ class MonitDockerSubCmdServe(MonitDockerSubCmdStats):
         auth = build_authentication(self.options.auth_db, self.options.auth_origin, self.options.mobile_push)
         try:
             run_server(monitor, self.options.bind, self.options.port, security=security, auth=auth,
-                       mcp=build_mcp(self.options.mcp, monitor, auth))
+                       mcp=build_mcp(self.options.mcp, monitor, auth, self.options.oauth_clients_file))
         finally:
             if auth is not None:
                 auth.accounts.close()

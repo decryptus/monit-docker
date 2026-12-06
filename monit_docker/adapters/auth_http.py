@@ -55,6 +55,7 @@ def session_secret(request):
 class AuthTransport:
     def __init__(self, accounts, origin, mobile_push=False):
         self.accounts = accounts
+        self.oauth = None
         self.lifecycle = AccountLifecycle(accounts)
         self.keys = ApiKeys(accounts)
         from monit_docker.adapters.mobile_push import PushDevices
@@ -89,7 +90,7 @@ class AuthTransport:
         path = request.path
         if path == INFO_PATH:
             return json_response({'enabled': True, 'api_version': 1, 'native_auth': 'session-v1',
-                                  'api_keys': True, 'mcp': handler.server.mcp is not None,
+                                  'api_keys': True, 'mcp': handler.server.mcp is not None, 'oauth': self.oauth is not None,
                                   'mobile_push': self.mobile_push, 'account_profile': True, 'password_change': True, 'recovery': 'administrator-code-v1'})
         if path == RECOVER_PATH:
             native_request(request)

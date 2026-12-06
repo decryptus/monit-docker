@@ -422,5 +422,22 @@
     "unnamed": "Unnamed key",
     "permissions": "Permissions",
     "limit": "Up to 50 active keys. Revoking a key immediately stops its future requests."
+  },
+  "oauth": {
+    "connections": "Connected applications",
+    "close": "Close",
+    "empty": "No connected applications.",
+    "revoke": "Revoke access",
+    "error": "Authorization failed. Reopen the original authorization link to try again.",
+    "signIn": "Sign in to continue.",
+    "authorize": "Authorize application",
+    "intro": "This application requests access to your monitoring data:",
+    "redirect": "After your decision, return to:",
+    "readOnly": "Read-only access. This application cannot restart containers or change settings. Access can be revoked at any time.",
+    "allow": "Authorize",
+    "deny": "Deny",
+    "status": "Read container status and measurements",
+    "audit": "Read the event journal",
+    "loading": "Loading authorization request…"
   }
 }

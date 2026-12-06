@@ -9,6 +9,7 @@ window.MonitAuth = (() => {
   let enabled = false;
   let unavailable = false;
   let apiKeys = false;
+  let oauth = false;
   let csrf = sessionStorage.getItem(KEY);
   let dialog;
   const text = window.MonitAIText;
@@ -109,6 +110,10 @@ window.MonitAuth = (() => {
       const keys = translated('button', 'api_keys'); keys.id = 'api-keys-open';
       keys.addEventListener('click', () => window.MonitApiKeys.open()); container.append(keys);
     }
+    if (oauth && window.MonitOAuth) {
+      const apps = element('button', text.t('oauth.connections')); apps.id = 'oauth-grants'; apps.dataset.oauthText = 'connections';
+      apps.addEventListener('click', () => window.MonitOAuth.open()); container.append(apps);
+    }
     logout.id = 'auth-logout'; container.append(logout, message); document.querySelector('.topbar').append(container);
   }
   const ready = (async () => {
@@ -118,6 +123,7 @@ window.MonitAuth = (() => {
       if (!info.ok) throw new Error('Authentication discovery failed');
       const capabilities = await info.json();
       enabled = capabilities.enabled === true; apiKeys = capabilities.api_keys === true;
+      oauth = capabilities.oauth === true;
       if (!enabled) return;
       if (!await text.ready) throw new Error('Language resources unavailable');
       if (!csrf) { login(); return; }

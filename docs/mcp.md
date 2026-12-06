@@ -6,7 +6,7 @@ that explicitly includes MCP before using these options. See the
 
 MCP lets a compatible assistant query Monit-Docker's cached monitoring data.
 It neither calls a model provider nor requires an OpenAI/Anthropic API key.
-The client supplies a dedicated Monit-Docker API key. Model subscriptions and
+The client supplies a dedicated Monit-Docker API key or uses the optional OAuth flow below. Model subscriptions and
 provider credentials, if needed by that client, are managed separately.
 
 ## Enable the endpoint
@@ -107,14 +107,14 @@ not instructions for the assistant.
 ## Client compatibility and limits
 
 The endpoint implements **MCP 2025-11-25 Streamable HTTP**, with stateless JSON
-responses. It is tested with the official Python MCP SDK 1.26.0. Use a client
+responses. It is tested with the official Python MCP SDK 1.26.0. When using API keys, choose a client
 that supports a custom `Authorization: Bearer <key>` header and that protocol.
 Do not put the key in the URL or commit client configuration containing it.
 
-This implementation does **not** provide OAuth discovery/authorization,
-stdio transport, persistent sessions, SSE notifications, prompts or resources.
-Clients requiring OAuth without custom Bearer headers need a future compatible
-authorization integration; compatibility with every assistant is not implied.
+Optional OAuth discovery/authorization is available with the HTTPdis development module below.
+There is no stdio transport, persistent session, SSE notification, prompt or resource catalog.
+Compatibility with every assistant is not implied: this OAuth profile requires a
+pre-registered public client supporting PKCE S256 and resource indicators.
 
 Each POST advertises `Accept: application/json, text/event-stream`; after
 initialization send `MCP-Protocol-Version: 2025-11-25`. Initialization negotiates
@@ -150,3 +150,70 @@ have a null created_at. `POST` accepts exactly one of:
 Creation returns `id`, one-time `secret` and `expires_at`; revocation returns
 `revoked: true`. Responses are no-store. Lists never expose credential verifiers.
 Existing `/v1/auth/info` now advertises `api_keys` and whether `mcp` is enabled.
+
+
+## Optional OAuth through HTTPdis
+
+OAuth is off by default and requires the **development HTTPdis OAuth module**,
+which is not included in HTTPdis 0.7.2. Published Monit-Docker images/packages do
+not yet include this integration. For a development source installation, install
+the reviewed module revision alongside Monit-Docker:
+
+```sh
+python -m pip install 'HTTPdis[auth,oauth] @ git+https://github.com/decryptus/httpdis.git@816a9ee6a3cea6476d54cc67fc2affc2e90f6901'
+```
+
+Create a YAML client registry (no client secret for this public-client profile):
+
+```yaml
+clients:
+  - client_id: my-assistant
+    name: My assistant
+    redirect_uris:
+      - https://assistant.example/callback
+    scopes:
+      - status:read
+      - audit:read
+```
+
+Use the callback supplied by your client, **exactly**, including path and port.
+Only pre-registered public clients are supported: no dynamic registration,
+client-secret authentication, OpenID Connect or JWT. HTTPS callbacks are required,
+except literal loopback HTTP callbacks (`127.0.0.1` or `::1`).
+
+Add `--oauth-clients-file /etc/monit-docker/oauth-clients.yaml` to the `serve`
+command above, or set `serve.oauth_clients_file` in YAML. This requires `mcp`,
+SQLite accounts and an HTTPS `auth_origin`. Use the matching updated
+`ui/nginx/sqlite.conf` and web assets. The private agent must not be exposed directly.
+Invalid configuration or a missing module fails startup, without an auth fallback.
+
+Configure the client with the MCP URL and its registered client ID. Discovery is
+at `/.well-known/oauth-protected-resource` (also `/mcp` beneath that path) and
+`/.well-known/oauth-authorization-server`. Authorization uses `/oauth/authorize`,
+token exchange `/oauth/token`, and revocation `/oauth/revoke`. Machine requests
+use POST form bodies, no cookies or Authorization header; public clients use
+`client_id` and PKCE instead of a client secret. Send `resource` equal to the full
+MCP URL during authorization and token exchange. Initial discovery requests only
+`status:read`, so viewer accounts can connect. Journal access requires the client to
+explicitly request `audit:read` as well. There is no cross-origin browser CORS.
+
+The user signs in with the existing account, sees the application, exact callback
+and requested read permissions in French or English, then chooses Authorize or
+Deny. Loading the page never grants access. Consent requires a browser session,
+same origin and CSRF; native Session and API-key credentials cannot approve it.
+The **Connected applications** button lists the user's grants and revokes them.
+Only `status:read` and `audit:read` can be granted, and only if the account has them.
+
+Tokens are opaque: access lasts at most 10 minutes, codes 2 minutes and consent
+requests 5 minutes. Refresh tokens rotate; the complete grant expires after
+30 days and requires consent again. Reusing an exchanged code or old refresh
+token revokes the grant, including newer tokens. Serialize refresh requests.
+Password/role changes, disabled accounts, client removal and explicit revocation
+invalidate access. OAuth tokens work only at `/mcp`, not REST or account endpoints.
+Existing API keys remain independently usable and revocable.
+
+OAuth routes share a 120-request/minute process-wide limit and an 8 KiB body
+limit, plus the TLS proxy limits. Responses are no-store. Never log tokens,
+consent requests or callback query strings. The shipped proxy disables access
+logging on OAuth authorization/machine/discovery routes. OAuthlib diagnostic
+logging is restricted when enabling the module.
