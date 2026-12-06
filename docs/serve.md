@@ -323,3 +323,10 @@ only their per-container cooldown reservations are persisted. The UI guide
 describes expiry, restart behavior, selection and autonomous-rule interactions.
 
 Version 2.0.0 adds optional [AI preview/explanation endpoints](incident-ai.md#http-contract) with dedicated authorization; available since 2.0.0.
+
+## Read-only MCP (development)
+
+`--mcp` / `--no-mcp` (YAML `serve.mcp`, default off) controls the optional
+`/mcp` endpoint. SQLite authentication with `--auth-db` and `--auth-origin`
+is required. See [MCP and API keys](mcp.md) for permissions, client compatibility
+and limits; the published 2.1.1 and 2.2.0rc1 packages do not include this feature.

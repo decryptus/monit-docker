@@ -24,7 +24,7 @@ from monit_docker.service import MonitorService
 
 PACKAGE_ROOT = Path(monit_docker.__file__).resolve().parent
 ROOT = PACKAGE_ROOT.parent
-SERVICES = ('manual_actions.py', 'notification_audit.py', 'audit_query.py')
+SERVICES = ('manual_actions.py', 'notification_audit.py', 'audit_query.py', 'mcp_service.py', 'api_keys.py')
 FORBIDDEN_IMPORTS = ('httpdis', 'urllib', 'argparse', 'curses',
                      'monit_docker.cli', 'monit_docker.adapters')
 
@@ -76,6 +76,8 @@ class HttpServiceBoundaryTests(unittest.TestCase):
                            ('httpdis', 'monit_docker.adapters', 'monit_docker.cli', 'curses')):
                         raise AssertionError('Interface imported: ' + fullname)
             sys.meta_path.insert(0, BlockInterfaces())
+            from monit_docker.mcp_service import MonitoringReader
+            assert MonitoringReader(lambda: {"ready": True, "containers": []}).call("get_status", {}, "reader", {"status:read"})["ready"] is True
             from monit_docker.audit import AuditJournal
             from monit_docker.audit_query import AuditQuery, AuditReader, QueryError
             from monit_docker.manual_actions import ManualActions

@@ -11,7 +11,7 @@ const output = path.resolve(process.env.UI_SCREENSHOTS || 'ui/test-results');
 fs.mkdirSync(output, {recursive: true});
 const types = {'.json': 'application/json', '.svg': 'image/svg+xml', '.html': 'text/html', '.css': 'text/css', '.js': 'application/javascript'};
 const server = http.createServer((request, response) => {
-  const filename = {'/ai-i18n.js': 'ai-i18n.js', '/vendor/i18next.min.js': 'vendor/i18next.min.js', '/locales/ai-en.json': 'locales/ai-en.json', '/locales/ai-fr.json': 'locales/ai-fr.json', '/logo.svg': 'logo.svg', '/': 'index.html', '/app.css': 'app.css', '/auth.js': 'auth.js', '/app.js': 'app.js'}[request.url];
+  const filename = {'/ai-i18n.js': 'ai-i18n.js', '/vendor/i18next.min.js': 'vendor/i18next.min.js', '/locales/ai-en.json': 'locales/ai-en.json', '/locales/ai-fr.json': 'locales/ai-fr.json', '/logo.svg': 'logo.svg', '/': 'index.html', '/app.css': 'app.css', '/api-keys.js': 'api-keys.js', '/auth.js': 'auth.js', '/app.js': 'app.js'}[request.url];
   if (!filename) { response.writeHead(404).end(); return; }
   response.setHeader('Content-Type', types[path.extname(filename)]);
   const content = fs.readFileSync(path.join(root, filename));

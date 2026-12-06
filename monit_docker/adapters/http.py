@@ -64,7 +64,7 @@ class StatusHandler(httpdis.HttpReqHandler):
         error = message if message in _API_ERRORS else _ERROR_MESSAGES.get(code, 'request_failed')
         response = json_response(dict(error = error), code)
         if code == 401:
-            response.add_header('WWW-Authenticate', 'Session')
+            response.add_header('WWW-Authenticate', 'Bearer' if urlsplit(self.path).path == '/mcp' else 'Session')
         if code == 405:
             response.add_header('Allow', allowed_methods(urlsplit(self.path).path))
         self.end_response(response)
@@ -74,7 +74,8 @@ class StatusHandler(httpdis.HttpReqHandler):
         if self.server.auth is not None:
             from httpdis.authentication import AuthenticationDenied
             try:
-                return self.server.auth.authenticate(self)
+                return (self.server.mcp.authenticate(self) if path == '/mcp'
+                        else self.server.auth.authenticate(self))
             except AuthenticationDenied:
                 raise self.req_error(401, 'unauthorized')
             except httpdis.HttpReqError:
@@ -167,18 +168,21 @@ class StatusHandler(httpdis.HttpReqHandler):
         except OSError:
             raise self.req_error(408)
 
-    @staticmethod
-    def parse_payload(data, charset):
+    def parse_payload(self, data, charset):
         try:
+            if self._path == '/mcp':
+                from monit_docker.adapters.mcp_http import strict_json
+                return strict_json(data.decode(charset))
             return json.loads(data.decode(charset))
-        except (ValueError, UnicodeError):
+        except (ValueError, UnicodeError, RecursionError):
             raise httpdis.HttpReqError(400, 'invalid_json')
 
     def common_req(self, execute, send_body=True):
         path = urlsplit(self.path).path
         methods = allowed_methods(path)
         monitor = self.server.monitor
-        hidden = ((path.startswith('/v1/auth/') and path != '/v1/auth/info' and self.server.auth is None)
+        hidden = ((path == '/mcp' and self.server.mcp is None)
+                  or (path.startswith('/v1/auth/') and path != '/v1/auth/info' and self.server.auth is None)
                   or (path in _AI_PATHS and monitor.incident_assistant is None)
                   or (path in _AUDIT_READ_PATHS and monitor.audit_reader is None)
                   or (path == '/v1/actions' and monitor.manual_actions is None)
@@ -212,8 +216,11 @@ class StatusHandler(httpdis.HttpReqHandler):
 
 
 class StatusServer(KillableThreadingHTTPServer):
-    def __init__(self, address, monitor, security=None, auth=None):
+    def __init__(self, address, monitor, security=None, auth=None, mcp=None):
         _initialize_httpdis()
+        if mcp is not None and auth is None:
+            raise ValueError('MCP requires SQLite authentication')
+        self.mcp = mcp
         self.auth = auth
         self.monitor = monitor
         self.security = security or HttpSecurity()
@@ -233,9 +240,9 @@ class StatusServer(KillableThreadingHTTPServer):
         super(StatusServer, self).server_close()
 
 
-def run_server(monitor, bind, port, stop = None, security=None, auth=None):
+def run_server(monitor, bind, port, stop = None, security=None, auth=None, mcp=None):
     stop     = stop or Event()
-    server   = StatusServer((bind, port), monitor, security, auth)
+    server   = StatusServer((bind, port), monitor, security, auth, mcp)
     thread   = Thread(target = server.serve_forever, name = 'monit-docker-http')
     previous = {}
     push_thread = None

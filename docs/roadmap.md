@@ -1,5 +1,18 @@
 # Roadmap and validation record
 
+## Read-only MCP and API keys — development, 6 December 2026
+
+Implemented behind `serve.mcp`: cached status/container tools, optional bounded
+journal reads, per-request scopes and revocation, named expiring credentials,
+owner-only management through web/API/CLI, and FR/EN guides. No write tools,
+OAuth server, new runtime dependency or Docker access from MCP. The official
+MCP SDK 1.26.0 interoperability fixture is a blocking CI job; permissions,
+transport bounds, account lifecycle, TLS proxy and bilingual web flows are
+covered by the normal suites. Publication/deployment are separate: neither
+2.1.1 nor the immutable 2.2.0rc1 artifacts contain these additions. Website
+content presents the development status; existing demo and mobile binaries
+remain unchanged until a corresponding release is authorized and qualified.
+
 ## Storage candidate preparation — 5 December 2026
 
 2.2.0rc1 is prepared for the optional read-only storage module. Publication and

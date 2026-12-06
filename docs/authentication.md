@@ -120,3 +120,10 @@ For routine SQLite backup, stop writers before copying the database, or use SQLi
 The branded sign-in form offers French and English before login and in the account toolbar. The browser language is the initial default; an explicit choice is remembered locally. English is the fallback. Passwords are never saved by this selector. The same preference controls AI explanations; other dashboard views retain their existing language. Public demo access is configured separately from authenticated installations.
 
 See [account lifecycle and remote notifications](mobile-accounts.md).
+
+## Named API keys and MCP (development)
+
+The [MCP guide](mcp.md) documents the opt-in read-only endpoint, session-only
+key management screen/API, named CLI keys, expiration and individual revocation.
+These additions are not included in 2.1.1 or 2.2.0rc1. Existing token scopes
+and authentication modes remain compatible.

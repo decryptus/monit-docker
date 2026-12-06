@@ -7,7 +7,7 @@ import sys
 
 from monit_docker.auth_policy import ROLES, ALL_SCOPES, username
 
-OPERATIONS = ('user-add', 'users', 'role', 'disable', 'token', 'migrate', 'rollback', 'recovery-code')
+OPERATIONS = ('user-add', 'users', 'role', 'disable', 'token', 'migrate', 'rollback', 'recovery-code', 'tokens', 'token-revoke')
 
 class MonitDockerSubCmdAuth:
     CMD_NAME = 'auth'
@@ -26,6 +26,8 @@ class MonitDockerSubCmdAuth:
         parser.add_argument('--scope', action='append', choices=sorted(ALL_SCOPES), default=[])
         parser.add_argument('--ttl', type=int, default=86400)
         parser.add_argument('--output-file', help='new private file receiving a one-time API token')
+        parser.add_argument('--label', default='API key', help='display name of the API key')
+        parser.add_argument('--key-id', help='public identifier from auth tokens')
         parser.add_argument('--htpasswd')
         parser.add_argument('--roles-file')
         parser.add_argument('--backup-dir')
@@ -37,7 +39,7 @@ class MonitDockerSubCmdAuth:
     def valid_subcmd_parser(cls, parser, options):
         if not options.database.strip():
             parser.error('--database must not be empty')
-        if options.operation in ('user-add', 'role', 'disable', 'token', 'recovery-code'):
+        if options.operation in ('user-add', 'role', 'disable', 'token', 'recovery-code', 'tokens', 'token-revoke'):
             try:
                 username(options.username)
             except ValueError:
@@ -50,6 +52,8 @@ class MonitDockerSubCmdAuth:
             parser.error('--backup-dir and --writers-stopped are required')
         if options.operation == 'recovery-code' and not options.output_file:
             parser.error('recovery-code requires --output-file')
+        if options.operation == 'token-revoke' and not options.key_id:
+            parser.error('token-revoke requires --key-id')
         if options.operation == 'token' and not (options.output_file and options.scope and 1 <= options.ttl <= 2592000):
             parser.error('token requires --output-file, --scope and --ttl between 1 and 2592000')
 
@@ -96,13 +100,22 @@ class MonitDockerSubCmdAuth:
                     accounts.service.disable(options.username)
                     result = {'disabled': options.username, 'sessions_revoked': True}
                 else:
-                    grant = accounts.service.issue_token(options.username, options.scope, options.ttl)
+                    from monit_docker.api_keys import ApiKeys, public_id
+                    keys = ApiKeys(accounts)
+                    if options.operation == 'tokens':
+                        print(json.dumps(keys.list(options.username), sort_keys=True))
+                        return 0
+                    if options.operation == 'token-revoke':
+                        keys.revoke(options.username, options.key_id)
+                        print(json.dumps({'revoked': True}))
+                        return 0
+                    grant = keys.create(options.username, options.label, options.scope, options.ttl, read_only=False)
                     try:
                         private_write(options.output_file, (grant.secret + '\n').encode())
                     except Exception:
                         accounts.service.revoke_token(grant.credential_id)
                         raise
-                    result = {'credential_id': grant.credential_id, 'expires_at': grant.expires_at}
+                    result = {'id': public_id(grant.credential_id), 'credential_id': grant.credential_id, 'expires_at': grant.expires_at}
             print(json.dumps(result, sort_keys=True))
             return 0
         except Exception:

@@ -96,3 +96,10 @@ Pour les sauvegardes courantes, arrêter les écritures ou utiliser l'API de sau
 Le formulaire avec le logo propose le français et l’anglais avant connexion et dans la barre du compte. La langue du navigateur sert de choix initial ; la préférence explicite est mémorisée localement, avec l’anglais en repli. Aucun mot de passe n’est enregistré par ce sélecteur. Ce choix pilote aussi les explications IA ; les autres vues du tableau de bord conservent leur langue actuelle. L’accès public de la démo se configure séparément des installations avec comptes.
 
 See [account lifecycle and remote notifications](mobile-accounts-fr.md).
+
+## Clés nommées et MCP (développement)
+
+Le [guide MCP](mcp-fr.md) décrit le point d’accès en lecture seule, la gestion
+des clés par session, leur expiration et leur révocation individuelle depuis
+le web, l’API et la CLI. Ces ajouts sont absents de 2.1.1 et 2.2.0rc1.
+Les permissions existantes des jetons restent compatibles.

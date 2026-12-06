@@ -280,3 +280,17 @@ queue does not promise exactly-once execution across process restarts.
 
 The component is standalone single-host software. All operational policy remains
 enforced by the agent.
+
+## Read-only MCP adapter
+
+`MonitoringReader` accepts only a cached snapshot callback and an optional
+`AuditReader`; it has no CLI, Docker, HTTP or action executor dependency.
+`McpTransport` owns protocol 2025-11-25, origin/header validation and bounded
+request admission on the existing HTTPdis routes and Sonicprobe workers.
+HTTPdis `LocalAuthService` remains responsible for hashing, expiry and durable
+credential validation. `ApiKeys` adds product scope policy, names, owner-only
+inventory and opaque revocation handles over that store. Current HTTPdis,
+DWho and Sonicprobe capabilities were inspected: no applicable MCP server
+exists there. The small product adapter stays here; no generic crypto or
+authentication implementation is duplicated. The official MCP SDK is confined
+to a blocking interoperability test, not a runtime dependency.

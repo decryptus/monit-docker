@@ -51,7 +51,8 @@
     "invalid": "Réponse d’authentification invalide.",
     "logout_failed": "La déconnexion n’a pas pu être confirmée. Veuillez réessayer.",
     "note": "Les accès sont gérés par l’administrateur de votre instance.",
-    "tagline": "Vos conteneurs. Une vision plus claire."
+    "tagline": "Vos conteneurs. Une vision plus claire.",
+    "api_keys": "Clés API"
   },
   "languages": {
     "en": "English",
@@ -399,5 +400,27 @@
     "category_count_other": "{{count}} objets",
     "unsupported_volumes_one": "{{count}} volume utilise un pilote non pris en charge.",
     "unsupported_volumes_other": "{{count}} volumes utilisent des pilotes non pris en charge."
+  },
+  "apiKeys": {
+    "title": "Clés API",
+    "intro": "Accès en lecture seule pour les clients MCP et de supervision. Chaque clé appartient à votre compte.",
+    "name": "Nom de la clé",
+    "ttl": "Durée de validité",
+    "day": "1 jour",
+    "week": "7 jours",
+    "month": "30 jours",
+    "status": "État et mesures des conteneurs",
+    "audit": "Événements du journal",
+    "create": "Créer une clé",
+    "close": "Fermer",
+    "revoke": "Révoquer",
+    "empty": "Aucune clé API active.",
+    "once": "Copiez cette clé maintenant. Elle ne sera plus affichée.",
+    "secret": "Nouvelle clé API",
+    "error": "L’opération a échoué. Vérifiez vos permissions puis réessayez.",
+    "expires": "Expire le {{date}}",
+    "unnamed": "Clé sans nom",
+    "permissions": "Permissions",
+    "limit": "Jusqu’à 50 clés actives. Révoquer une clé bloque immédiatement ses prochaines requêtes."
   }
 }

@@ -112,3 +112,11 @@ def build_storage(config, client=None, from_env=False):
     if not options['enabled']:
         return None
     return StorageService(StorageCollector(config, client, from_env), options)
+
+
+def build_mcp(enabled, monitor, auth):
+    if not enabled:
+        return None
+    from monit_docker.mcp_service import MonitoringReader
+    from monit_docker.adapters.mcp_http import McpTransport
+    return McpTransport(MonitoringReader(monitor.status, monitor.audit_reader), auth)

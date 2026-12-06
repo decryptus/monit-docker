@@ -387,3 +387,10 @@ When explicitly enabled, `/v1/status` adds `storage`, with independent freshness
 and source states. Requests read its bounded cache without collecting. The
 existing status authorization applies; storage observes the whole selected
 daemon, not the container selector subset. See [storage monitoring](storage.md).
+
+## MCP and named credentials (development)
+
+The opt-in `/mcp` protocol and `/v1/auth/tokens` session-only key lifecycle are
+additive interfaces documented in [MCP and API keys](mcp.md). They do not change
+`/v1/status`, its selectors or existing action contracts. They are absent from
+2.1.1 and 2.2.0rc1. `/v1/auth/info` adds boolean `api_keys` and `mcp` capabilities.

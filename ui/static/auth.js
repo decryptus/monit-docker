@@ -8,6 +8,7 @@ window.MonitAuth = (() => {
   const rawFetch = window.fetch.bind(window);
   let enabled = false;
   let unavailable = false;
+  let apiKeys = false;
   let csrf = sessionStorage.getItem(KEY);
   let dialog;
   const text = window.MonitAIText;
@@ -43,7 +44,7 @@ window.MonitAuth = (() => {
     return rawFetch('/v1/auth/' + path, {...options, credentials: 'same-origin',
       cache: 'no-store', signal: AbortSignal.timeout(10000)});
   }
-  function clear() { csrf = null; sessionStorage.removeItem(KEY); }
+  function clear() { document.dispatchEvent(new Event('monit-auth-lost')); csrf = null; sessionStorage.removeItem(KEY); }
   function login() {
     if (dialog) { if (!dialog.open) dialog.showModal(); return; }
     dialog = element('dialog');
@@ -103,14 +104,20 @@ window.MonitAuth = (() => {
         clear(); location.reload();
       } catch (error) { message.dataset.authText = 'logout_failed'; translate(); logout.disabled = false; }
     });
-    container.append(name, languageSelector(), logout, message); document.querySelector('.topbar').append(container);
+    container.append(name, languageSelector());
+    if (apiKeys) {
+      const keys = translated('button', 'api_keys'); keys.id = 'api-keys-open';
+      keys.addEventListener('click', () => window.MonitApiKeys.open()); container.append(keys);
+    }
+    logout.id = 'auth-logout'; container.append(logout, message); document.querySelector('.topbar').append(container);
   }
   const ready = (async () => {
     try {
       const info = await authFetch('info');
       if (info.status === 404) return; // Compatibility with the explicit legacy proxy configuration.
       if (!info.ok) throw new Error('Authentication discovery failed');
-      enabled = (await info.json()).enabled === true;
+      const capabilities = await info.json();
+      enabled = capabilities.enabled === true; apiKeys = capabilities.api_keys === true;
       if (!enabled) return;
       if (!await text.ready) throw new Error('Language resources unavailable');
       if (!csrf) { login(); return; }

@@ -5,6 +5,7 @@ import io
 import copy
 
 from monit_docker.adapters.auth_http import auth_endpoint
+from monit_docker.adapters.mcp_http import mcp_endpoint, MAX_BODY
 from urllib.parse import urlsplit
 
 from httpdis import httpdis
@@ -149,9 +150,10 @@ _AUTH_ROUTES = tuple({'name': 'v1/auth/' + name, 'op': methods, 'handler': auth_
                      for name, methods in (('info', _READ_METHODS), ('login', _WRITE_METHODS),
                         ('me', _READ_METHODS), ('logout', _WRITE_METHODS),
                         ('profile', ('GET', 'HEAD', 'POST')), ('devices', ('GET', 'HEAD', 'POST')), ('password', _WRITE_METHODS), ('recover', _WRITE_METHODS),
-                        ('sessions', ('GET', 'HEAD', 'POST')), ('users', ('GET', 'HEAD', 'POST'))))
+                        ('tokens', ('GET', 'HEAD', 'POST')), ('sessions', ('GET', 'HEAD', 'POST')), ('users', ('GET', 'HEAD', 'POST'))))
 
-_ROUTES = _AUTH_ROUTES + ({'name': 'v1/ai/preview', 'op': _WRITE_METHODS, 'handler': incident,
+_ROUTES = _AUTH_ROUTES + ({'name': 'mcp', 'op': ('POST', 'GET'), 'handler': mcp_endpoint,
+            'to_auth': True, 'max_body_size': MAX_BODY}, {'name': 'v1/ai/preview', 'op': _WRITE_METHODS, 'handler': incident,
             'to_auth': True, 'max_body_size': _ACTION_MAX_BODY_SIZE},
            {'name': 'v1/ai/explain', 'op': _WRITE_METHODS, 'handler': incident,
             'to_auth': True, 'max_body_size': _ACTION_MAX_BODY_SIZE},
