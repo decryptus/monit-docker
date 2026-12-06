@@ -1,2 +1,2 @@
 # Interoperability test only; the runtime uses existing HTTPdis/Sonicprobe.
-mcp==1.26.0
+mcp==1.30.0
