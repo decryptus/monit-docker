@@ -3,6 +3,7 @@ from httpdis.authentication import AuthenticationRequest, AuthenticationDenied
 from httpdis.auth_browser import BrowserAuthProvider
 from monit_docker.auth_policy import PATH_SCOPES, username
 from monit_docker.account_lifecycle import AccountLifecycle
+from monit_docker.api_keys import ApiKeys
 
 AUTH_PREFIX = '/v1/auth/'
 LOGIN_PATH = AUTH_PREFIX + 'login'
@@ -15,6 +16,7 @@ PROFILE_PATH = AUTH_PREFIX + 'profile'
 PASSWORD_PATH = AUTH_PREFIX + 'password'
 RECOVER_PATH = AUTH_PREFIX + 'recover'
 DEVICES_PATH = AUTH_PREFIX + 'devices'
+TOKENS_PATH = AUTH_PREFIX + 'tokens'
 UNREGISTER_FIELDS = frozenset(('unregister',))
 PASSWORD_FIELDS = frozenset(('current_password', 'new_password'))
 RECOVER_FIELDS = frozenset(('username', 'recovery_code', 'new_password'))
@@ -54,6 +56,7 @@ class AuthTransport:
     def __init__(self, accounts, origin, mobile_push=False):
         self.accounts = accounts
         self.lifecycle = AccountLifecycle(accounts)
+        self.keys = ApiKeys(accounts)
         from monit_docker.adapters.mobile_push import PushDevices
         self.devices = PushDevices(accounts)
         # CLI/YAML merging uses None for an unspecified optional flag. The API
@@ -86,6 +89,7 @@ class AuthTransport:
         path = request.path
         if path == INFO_PATH:
             return json_response({'enabled': True, 'api_version': 1, 'native_auth': 'session-v1',
+                                  'api_keys': True, 'mcp': handler.server.mcp is not None,
                                   'mobile_push': self.mobile_push, 'account_profile': True, 'password_change': True, 'recovery': 'administrator-code-v1'})
         if path == RECOVER_PATH:
             native_request(request)
@@ -128,6 +132,12 @@ class AuthTransport:
                 response.add_header('Set-Cookie', self.browser.cookie(grant.secret, int(self.accounts.service.session_ttl)))
             return response
         identity = handler.auth_identity
+        if path == TOKENS_PATH:
+            if identity.method != 'session':
+                raise AuthenticationDenied()
+            result = (self.keys.list(identity.principal) if request.method in ('GET', 'HEAD')
+                      else self.keys.manage(identity.principal, handler.payload_params()))
+            return json_response(result)
         if path == DEVICES_PATH:
             if identity.method != 'session' or 'status:read' not in identity.scopes:
                 raise AuthenticationDenied()

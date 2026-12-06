@@ -24,3 +24,10 @@ disque/inodes, catégories Docker, ressources hôte et détails bornés des couc
 inscriptibles. Sa fraîcheur est indépendante des conteneurs. Les inconnues restent
 explicites ; les valeurs périmées ou déconnectées sont masquées. Aucune commande
 de modification n’est ajoutée.
+
+## Clés API (développement)
+
+Avec les nouveaux agent et interface correspondants et les comptes SQLite,
+la barre du compte propose **Clés API** : création en lecture seule, nom,
+expiration, affichage unique et révocation individuelle. Voir [MCP](mcp-fr.md).
+Cet écran est absent de 2.1.1 et 2.2.0rc1.

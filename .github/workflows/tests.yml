@@ -7,6 +7,23 @@ permissions:
   contents: read
 
 jobs:
+  mcp-client:
+    name: Official MCP client interoperability
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: python -m pip install . -r .github/requirements-mcp.txt
+      - name: Test installed server with official SDK outside checkout
+        run: |
+          cd "$(mktemp -d)"
+          python "$GITHUB_WORKSPACE/.github/scripts/check-mcp-client.py"
+
   branding:
     name: Branding exports (${{ matrix.python-version }})
     runs-on: ubuntu-latest

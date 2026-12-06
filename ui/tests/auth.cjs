@@ -7,7 +7,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '../static');
 const server = http.createServer((req, res) => {
-  const file = {'/ai-i18n.js': 'ai-i18n.js', '/vendor/i18next.min.js': 'vendor/i18next.min.js', '/locales/ai-en.json': 'locales/ai-en.json', '/locales/ai-fr.json': 'locales/ai-fr.json', '/logo.svg': 'logo.svg', '/': 'index.html', '/auth.js': 'auth.js', '/app.js': 'app.js', '/app.css': 'app.css'}[req.url];
+  const file = {'/ai-i18n.js': 'ai-i18n.js', '/vendor/i18next.min.js': 'vendor/i18next.min.js', '/locales/ai-en.json': 'locales/ai-en.json', '/locales/ai-fr.json': 'locales/ai-fr.json', '/logo.svg': 'logo.svg', '/': 'index.html', '/api-keys.js': 'api-keys.js', '/auth.js': 'auth.js', '/app.js': 'app.js', '/app.css': 'app.css'}[req.url];
   if (!file) return res.writeHead(404).end();
   res.setHeader('Content-Type', file.endsWith('.js') ? 'application/javascript' : file.endsWith('.css') ? 'text/css' : file.endsWith('.json') ? 'application/json' : file.endsWith('.svg') ? 'image/svg+xml' : 'text/html');
   res.end(fs.readFileSync(path.join(root, file)));
@@ -20,7 +20,7 @@ async function main() {
     const errors = []; page.on('pageerror', error => errors.push(error.message));
     let signedIn = false, logouts = 0, mutations = 0, failLogout = 503;
     const csrf = 'synthetic-csrf-token';
-    await page.route('**/v1/auth/info', route => route.fulfill({json: {enabled: true, api_version: 1}}));
+    await page.route('**/v1/auth/info', route => route.fulfill({json: {enabled: true, api_keys: true, api_version: 1}}));
     await page.route('**/v1/auth/me', route => route.fulfill({status: signedIn ? 200 : 401, json: {username: 'reader', scopes: ['status:read']}}));
     await page.route('**/v1/auth/login', route => {
       const data = route.request().postDataJSON();
@@ -36,7 +36,17 @@ async function main() {
       signedIn = false;
       return route.fulfill({json: {revoked: true}});
     });
-    await page.route('**/v1/status', route => route.fulfill({status: signedIn ? 200 : 401, json: {
+    let keys = [];
+    await page.route('**/v1/auth/tokens', route => {
+      if (route.request().method() === 'GET') return route.fulfill({json: {keys, available_scopes: ['status:read']}});
+      assert.equal(route.request().headers()['x-csrf-token'], csrf);
+      const data = route.request().postDataJSON();
+      if (data.operation === 'revoke') { keys = []; return route.fulfill({json: {revoked: true}}); }
+      assert.deepEqual(data.scopes, ['status:read']); assert.equal(data.ttl, 86400);
+      keys.push({id: 'synthetic-key-id', name: data.name, scopes: data.scopes, expires_at: 1893456000});
+      return route.fulfill({json: {secret: 'synthetic-key-never-persisted', id: keys[0].id, expires_at: keys[0].expires_at}});
+    });
+    await page.route('**/v1/status' , route => route.fulfill({status: signedIn ? 200 : 401, json: {
       api_version: 1, ready: true, containers: [], actions: {}, manual_actions: {enabled: false}
     }}));
     await page.route('**/v1/actions', route => { mutations++; return route.abort(); });
@@ -60,13 +70,33 @@ async function main() {
     await page.getByRole('button', {name: 'Sign out'}).waitFor();
     assert.equal(await page.evaluate(() => sessionStorage.getItem('monit.csrf.v1')), csrf);
     assert.equal(await page.evaluate(() => JSON.stringify({...localStorage, ...sessionStorage})).then(x => x.includes('test-only-password')), false);
+    await page.getByRole('button', {name: 'API keys', exact: true}).click();
+    await page.getByText('No active API keys.').waitFor();
+    await page.getByLabel('Key name', {exact: true}).fill('Assistant');
+    await page.getByRole('button', {name: 'Create key', exact: true}).click();
+    await page.getByText('Copy this key now. It will not be shown again.').waitFor();
+    assert.equal(await page.getByLabel('New API key', {exact: true}).inputValue(), 'synthetic-key-never-persisted');
+    assert.equal(await page.evaluate(() => JSON.stringify({...localStorage, ...sessionStorage})).then(x => x.includes('synthetic-key-never-persisted')), false);
+    await page.setViewportSize({width: 390, height: 844});
+    assert.equal(await page.locator('#api-keys-dialog').evaluate(e => e.scrollWidth <= e.clientWidth), true);
+    await page.evaluate(() => window.MonitAIText.select('fr'));
+    await page.getByRole('heading', {name: 'Clés API', exact: true}).waitFor();
+    await page.getByRole('button', {name: 'Fermer', exact: true}).click();
+    assert.equal(await page.locator('#api-keys-dialog').count(), 0);
+    await page.getByRole('button', {name: 'Clés API', exact: true}).click();
+    await page.getByRole('button', {name: 'Révoquer', exact: true}).waitFor();
+    assert.equal(await page.getByLabel('Nouvelle clé API', {exact: true}).inputValue(), '');
+    await page.getByRole('button', {name: 'Révoquer', exact: true}).click();
+    await page.getByText('Aucune clé API active.').waitFor();
+    await page.getByRole('button', {name: 'Fermer', exact: true}).click();
+    await page.evaluate(() => window.MonitAIText.select('en'));
     await page.getByRole('button', {name: 'Sign out'}).click();
     await page.getByText('Sign-out could not be confirmed. Please retry.').waitFor();
     // A stale CSRF token can return 401 while the cookie session is still valid.
     // Do not claim revocation or discard the local token on that response.
     failLogout = 401;
     await page.getByRole('button', {name: 'Sign out'}).click();
-    await page.waitForFunction(() => !document.querySelector('.auth-account button').disabled);
+    await page.waitForFunction(() => !document.querySelector('#auth-logout').disabled);
     assert.equal(await page.evaluate(() => sessionStorage.getItem('monit.csrf.v1')), csrf);
     failLogout = 0;
     await page.getByRole('button', {name: 'Sign out'}).click();

@@ -50,7 +50,8 @@
     "invalid": "Invalid authentication response.",
     "logout_failed": "Sign-out could not be confirmed. Please retry.",
     "note": "Access is managed by your instance administrator.",
-    "tagline": "Your containers. A clearer picture."
+    "tagline": "Your containers. A clearer picture.",
+    "api_keys": "API keys"
   },
   "languages": {
     "en": "English",
@@ -399,5 +400,27 @@
     "category_count_other": "{{count}} objects",
     "unsupported_volumes_one": "{{count}} volume uses an unsupported driver.",
     "unsupported_volumes_other": "{{count}} volumes use unsupported drivers."
+  },
+  "apiKeys": {
+    "title": "API keys",
+    "intro": "Read-only access for MCP and monitoring clients. Each key belongs to your account.",
+    "name": "Key name",
+    "ttl": "Validity",
+    "day": "1 day",
+    "week": "7 days",
+    "month": "30 days",
+    "status": "Container status and measurements",
+    "audit": "Audit events",
+    "create": "Create key",
+    "close": "Close",
+    "revoke": "Revoke",
+    "empty": "No active API keys.",
+    "once": "Copy this key now. It will not be shown again.",
+    "secret": "New API key",
+    "error": "The operation could not be completed. Check your permissions and retry.",
+    "expires": "Expires {{date}}",
+    "unnamed": "Unnamed key",
+    "permissions": "Permissions",
+    "limit": "Up to 50 active keys. Revoking a key immediately stops its future requests."
   }
 }

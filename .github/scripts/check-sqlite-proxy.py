@@ -20,6 +20,7 @@ from monit_docker.adapters.auth_http import AuthTransport
 from monit_docker.adapters.http import StatusServer
 from monit_docker.domain.rules import CycleResult
 from monit_docker.service import MonitorService
+from monit_docker.composition import build_mcp
 
 ORIGIN = 'https://localhost:18444'
 PASSWORD = 'synthetic-migration-password'
@@ -53,6 +54,7 @@ def main():
             monitor = MonitorService(lambda _: CycleResult((), ()))
             monitor.run_cycle()
             server = StatusServer(('0.0.0.0', 19809), monitor, auth=AuthTransport(accounts, ORIGIN))
+            server.mcp = build_mcp(True, monitor, server.auth)
             thread = threading.Thread(target=server.serve_forever)
             thread.start()
             command('openssl', 'req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '1',
@@ -75,6 +77,7 @@ def main():
             else:
                 raise AssertionError('SQLite proxy did not become ready')
             assert request('/auth.js')[0] == 200
+            assert request('/api-keys.js')[0] == 200
             assert request('/v1/status')[0] == 401
             assert request('/v1/status', headers={'Authorization': 'Basic ' + base64.b64encode(('reader:' + PASSWORD).encode()).decode()})[0] == 401
             assert json.loads(request('/v1/auth/info')[1])['native_auth'] == 'session-v1'
@@ -86,6 +89,17 @@ def main():
             assert request('/v1/status', headers=browser)[0] == 200
             assert request('/v1/auth/logout', {}, browser)[0] == 401
             browser['X-CSRF-Token'] = json.loads(body)['csrf_token']
+            code, raw, _ = request('/v1/auth/tokens', {'operation': 'create', 'name': 'MCP fixture', 'scopes': ['status:read'], 'ttl': 60}, browser)
+            assert code == 200
+            key = json.loads(raw)
+            assert len(json.loads(request('/v1/auth/tokens', headers=browser)[1])['keys']) == 1
+            machine = {'Authorization': 'Bearer ' + key['secret'], 'Accept': 'application/json, text/event-stream', 'MCP-Protocol-Version': '2025-11-25'}
+            rpc = {'jsonrpc': '2.0', 'id': 1, 'method': 'tools/list'}
+            code, raw, _ = request('/mcp', rpc, machine)
+            assert code == 200 and len(json.loads(raw)['result']['tools']) == 3
+            assert request('/mcp', rpc, dict(machine, Origin='https://foreign.example'))[0] == 403
+            assert request('/v1/auth/tokens', {'operation': 'revoke', 'id': key['id']}, browser)[0] == 200
+            assert request('/mcp', rpc, machine)[0] == 401
             assert request('/v1/auth/logout', {}, browser)[0] == 200
             assert request('/v1/status', headers=browser)[0] == 401
             code, body, _ = request('/v1/auth/login', payload, {'X-Monit-Client': 'native-v1'})

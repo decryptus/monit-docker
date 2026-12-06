@@ -346,3 +346,10 @@ Enabling [storage monitoring](storage.md) adds an FR/EN panel for filesystem
 pressure, Docker categories, host resources and bounded writable-layer details.
 Its freshness is independent of container monitoring. Unknown values stay unknown;
 stale/disconnected values are hidden. The panel has no mutation controls.
+
+## API keys (development)
+
+With matching newer agent/UI builds and SQLite authentication, the account
+toolbar exposes **API keys**. Create a named, expiring read-only credential,
+copy its one-time value and revoke it individually. See [MCP](mcp.md).
+This screen is not included in 2.1.1 or 2.2.0rc1.

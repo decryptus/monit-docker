@@ -482,6 +482,7 @@ class MonitDockerSubCmdServe(MonitDockerSubCmdStats):
         parser.add_argument('--status-token-file', help='require a dedicated Bearer secret to read /v1/status')
         parser.add_argument('--metrics-token-file', help='require a dedicated Bearer secret to scrape /metrics')
         parser.add_argument('--notification-token-file', help='enable private Alertmanager audit webhook with a separate Bearer secret')
+        parser.add_argument('--mcp', action=argparse.BooleanOptionalAction, help='enable read-only MCP with scoped SQLite API keys')
         parser.add_argument('--mobile-push', action=argparse.BooleanOptionalAction, help='enable optional generic Expo push delivery for registered devices')
         parser.add_argument('--auth-db', help='explicit private SQLite account/session database; replaces proxy authentication')
         parser.add_argument('--auth-origin', help='public HTTPS origin for browser sessions')
@@ -537,7 +538,7 @@ class MonitDockerSubCmdServe(MonitDockerSubCmdStats):
                 parser.error('actions require --state-file and cannot run in dry-run mode')
             if options.auth_audit and not options.audit_file:
                 parser.error('--auth-audit requires --audit-file')
-        elif options.auth_origin or options.auth_audit or options.auth_notifications or options.mobile_push:
+        elif options.auth_origin or options.auth_audit or options.auth_notifications or options.mobile_push or options.mcp:
             parser.error('authentication options require --auth-db')
         if options.allow_actions and not options.auth_db:
             from urllib.parse import urlsplit
@@ -614,10 +615,11 @@ class MonitDockerSubCmdServe(MonitDockerSubCmdStats):
         monitor = MonitorService(self.application.cycle, self.options.interval, self.options.stale_after,
                                  manual_actions=actions, notification_audit=notifications, audit_reader=reader,
                                  incident_assistant=assistant, storage=self.application.storage)
-        from monit_docker.composition import build_authentication
+        from monit_docker.composition import build_authentication, build_mcp
         auth = build_authentication(self.options.auth_db, self.options.auth_origin, self.options.mobile_push)
         try:
-            run_server(monitor, self.options.bind, self.options.port, security=security, auth=auth)
+            run_server(monitor, self.options.bind, self.options.port, security=security, auth=auth,
+                       mcp=build_mcp(self.options.mcp, monitor, auth))
         finally:
             if auth is not None:
                 auth.accounts.close()

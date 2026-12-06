@@ -40,6 +40,8 @@ For installation and the command reference, see the
    http-api-contract
    authentication
    authentication-fr
+   mcp
+   mcp-fr
    mobile-accounts
    mobile-accounts-fr
    ui
