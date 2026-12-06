@@ -1,5 +1,6 @@
 """Candidate SQLite migration and real TLS proxy acceptance, synthetic monitoring only."""
 import base64
+import hashlib
 import json
 from pathlib import Path
 import ssl
@@ -10,6 +11,7 @@ import threading
 import time
 import urllib.error
 import urllib.request
+from urllib.parse import urlencode, urlsplit, parse_qs
 import uuid
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
@@ -21,6 +23,7 @@ from monit_docker.adapters.http import StatusServer
 from monit_docker.domain.rules import CycleResult
 from monit_docker.service import MonitorService
 from monit_docker.composition import build_mcp
+from monit_docker.adapters.oauth_http import OAuthTransport
 
 ORIGIN = 'https://localhost:18444'
 PASSWORD = 'synthetic-migration-password'
@@ -32,12 +35,12 @@ def main():
     name = 'monit-sqlite-test-' + uuid.uuid4().hex
     server = thread = accounts = None
     context = ssl._create_unverified_context()  # Disposable test certificate only.
-    def request(path, body=None, headers=None):
+    def request(path, body=None, headers=None, form=False):
         time.sleep(.15)
         values = dict(headers or {})
         if body is not None:
-            body = json.dumps(body).encode()
-            values['Content-Type'] = 'application/json'
+            body = (urlencode(body) if form else json.dumps(body)).encode()
+            values['Content-Type'] = 'application/x-www-form-urlencoded' if form else 'application/json'
         req = urllib.request.Request(ORIGIN + path, body, values)
         try:
             with urllib.request.urlopen(req, context=context, timeout=5) as response:
@@ -55,6 +58,8 @@ def main():
             monitor.run_cycle()
             server = StatusServer(('0.0.0.0', 19809), monitor, auth=AuthTransport(accounts, ORIGIN))
             server.mcp = build_mcp(True, monitor, server.auth)
+            server.auth.oauth = OAuthTransport(server.auth, [{'client_id': 'fixture', 'name': 'Fixture',
+                'redirect_uris': ['https://assistant.example/callback'], 'scopes': ['status:read']}])
             thread = threading.Thread(target=server.serve_forever)
             thread.start()
             command('openssl', 'req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '1',
@@ -89,6 +94,31 @@ def main():
             assert request('/v1/status', headers=browser)[0] == 200
             assert request('/v1/auth/logout', {}, browser)[0] == 401
             browser['X-CSRF-Token'] = json.loads(body)['csrf_token']
+            assert request('/oauth/authorize?client_id=fixture')[0] == 200
+            assert request('/oauth.js')[0] == 200
+            assert json.loads(request('/.well-known/oauth-protected-resource/mcp')[1])['resource'] == ORIGIN + '/mcp'
+            verifier = 'a' * 43
+            challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).decode().rstrip('=')
+            query = urlencode(dict(client_id='fixture', redirect_uri='https://assistant.example/callback',
+                response_type='code', scope='status:read', state='fixture-state', resource=ORIGIN + '/mcp',
+                code_challenge=challenge, code_challenge_method='S256'))
+            code, raw, _ = request('/v1/auth/oauth/prepare', {'query': query}, browser)
+            assert code == 200, raw
+            pending = json.loads(raw)
+            code, raw, _ = request('/v1/auth/oauth/consent', {'request_id': pending['request_id'], 'approved': True}, browser)
+            assert code == 200, raw
+            auth_code = parse_qs(urlsplit(json.loads(raw)['redirect_uri']).query)['code'][0]
+            code, raw, _ = request('/oauth/token', dict(client_id='fixture', code=auth_code,
+                code_verifier=verifier, redirect_uri='https://assistant.example/callback',
+                grant_type='authorization_code', resource=ORIGIN + '/mcp'), form=True)
+            assert code == 200, raw
+            oauth_token = json.loads(raw)
+            oauth_headers = {'Authorization': 'Bearer ' + oauth_token['access_token'],
+                'Accept': 'application/json, text/event-stream', 'MCP-Protocol-Version': '2025-11-25'}
+            assert request('/mcp', {'jsonrpc': '2.0', 'id': 1, 'method': 'tools/list'}, oauth_headers)[0] == 200
+            assert request('/v1/status', headers=oauth_headers)[0] == 401
+            assert request('/oauth/revoke', dict(client_id='fixture', token=oauth_token['refresh_token']), form=True)[0] == 200
+            assert request('/mcp', {'jsonrpc': '2.0', 'id': 1, 'method': 'ping'}, oauth_headers)[0] == 401
             code, raw, _ = request('/v1/auth/tokens', {'operation': 'create', 'name': 'MCP fixture', 'scopes': ['status:read'], 'ttl': 60}, browser)
             assert code == 200
             key = json.loads(raw)

@@ -5,13 +5,23 @@
 Implemented behind `serve.mcp`: cached status/container tools, optional bounded
 journal reads, per-request scopes and revocation, named expiring credentials,
 owner-only management through web/API/CLI, and FR/EN guides. No write tools,
-OAuth server, new runtime dependency or Docker access from MCP. The official
+Docker access from MCP. The optional OAuth follow-up is described below. The official
 MCP SDK 1.26.0 interoperability fixture is a blocking CI job; permissions,
 transport bounds, account lifecycle, TLS proxy and bilingual web flows are
 covered by the normal suites. Publication/deployment are separate: neither
 2.1.1 nor the immutable 2.2.0rc1 artifacts contain these additions. Website
 content presents the development status; existing demo and mobile binaries
 remain unchanged until a corresponding release is authorized and qualified.
+
+## HTTPdis OAuth integration — development
+
+The reusable provider is merged in HTTPdis #57. Monit-Docker adds explicit
+public-client YAML configuration, read-only MCP resource binding, OAuth discovery,
+PKCE consent, rotating tokens and connected-application revocation in FR/EN.
+The HTTPdis dependency is pinned by commit for development integration checks;
+registry packages and existing Docker images do not contain the new provider.
+Release/version alignment, candidate qualification and deployment remain separate.
+No confidential-client authentication or dynamic registration is claimed.
 
 ## Storage candidate preparation — 5 December 2026
 

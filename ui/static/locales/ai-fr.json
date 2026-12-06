@@ -422,5 +422,22 @@
     "unnamed": "Clé sans nom",
     "permissions": "Permissions",
     "limit": "Jusqu’à 50 clés actives. Révoquer une clé bloque immédiatement ses prochaines requêtes."
+  },
+  "oauth": {
+    "connections": "Applications connectées",
+    "close": "Fermer",
+    "empty": "Aucune application connectée.",
+    "revoke": "Révoquer l’accès",
+    "error": "L’autorisation a échoué. Rouvrez le lien d’autorisation initial pour réessayer.",
+    "signIn": "Connectez-vous pour continuer.",
+    "authorize": "Autoriser l’application",
+    "intro": "Cette application demande l’accès à vos données de supervision :",
+    "redirect": "Après votre décision, revenir à :",
+    "readOnly": "Accès en lecture seule. Cette application ne peut ni redémarrer les conteneurs ni modifier les réglages. Vous pouvez révoquer cet accès à tout moment.",
+    "allow": "Autoriser",
+    "deny": "Refuser",
+    "status": "Lire l’état et les mesures des conteneurs",
+    "audit": "Lire le journal des événements",
+    "loading": "Chargement de la demande d’autorisation…"
   }
 }

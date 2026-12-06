@@ -114,9 +114,12 @@ def build_storage(config, client=None, from_env=False):
     return StorageService(StorageCollector(config, client, from_env), options)
 
 
-def build_mcp(enabled, monitor, auth):
+def build_mcp(enabled, monitor, auth, oauth_clients_file=None):
     if not enabled:
         return None
     from monit_docker.mcp_service import MonitoringReader
     from monit_docker.adapters.mcp_http import McpTransport
+    if oauth_clients_file:
+        from monit_docker.adapters.oauth_http import build_oauth
+        auth.oauth = build_oauth(auth, oauth_clients_file)
     return McpTransport(MonitoringReader(monitor.status, monitor.audit_reader), auth)

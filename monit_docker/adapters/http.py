@@ -8,6 +8,7 @@ from threading import Event, Lock, Thread, current_thread, main_thread
 from urllib.parse import urlsplit
 
 from monit_docker.adapters.http_security import HttpSecurity
+from monit_docker.adapters.oauth_http import OAUTH_PATHS, MACHINE_PATHS
 
 from httpdis import httpdis
 from sonicprobe.libs.threading_tcp_server import KillableThreadingHTTPServer
@@ -22,6 +23,7 @@ _MAX_LENGTH_DIGITS     = 5
 _REQUEST_TIMEOUT       = 5
 _READ_METHODS          = ('GET', 'HEAD')
 _JSON_CONTENT_TYPES    = ('application/json',)
+_FORM_CONTENT_TYPE     = 'application/x-www-form-urlencoded'
 _SHUTDOWN_SIGNALS      = (signal.SIGINT, signal.SIGTERM)
 _SERVER_OPTIONS        = {'max_workers':    8,
                           'max_body_size': 65536,
@@ -34,7 +36,7 @@ _ERROR_MESSAGES        = {401: 'unauthorized', 503: 'authentication_unavailable'
                           408: 'request_timeout',
                           413: 'request_too_large',
                           415: 'json_required',
-                          500: 'internal_error'}
+                          429: 'rate_limited', 500: 'internal_error'}
 _API_ERRORS            = frozenset(_ERROR_MESSAGES.values()) | frozenset((
                           'origin_rejected', 'invalid_length', 'invalid_json'))
 _INITIALIZATION_LOCK   = Lock()
@@ -56,7 +58,7 @@ class StatusHandler(httpdis.HttpReqHandler):
     server_version         = 'monit-docker'
     sys_version            = ''
     timeout                = _REQUEST_TIMEOUT
-    _ALLOWED_CONTENT_TYPES = _JSON_CONTENT_TYPES
+    _ALLOWED_CONTENT_TYPES = _JSON_CONTENT_TYPES + (_FORM_CONTENT_TYPE,)
     _ALLOWED_MULTIPART_FORM = False
     _FUNC_SEND_ERROR       = 'send_api_error'
 
@@ -64,7 +66,14 @@ class StatusHandler(httpdis.HttpReqHandler):
         error = message if message in _API_ERRORS else _ERROR_MESSAGES.get(code, 'request_failed')
         response = json_response(dict(error = error), code)
         if code == 401:
-            response.add_header('WWW-Authenticate', 'Bearer' if urlsplit(self.path).path == '/mcp' else 'Session')
+            oauth = self.server.auth.oauth if self.server.auth else None
+            challenge = oauth.service.challenge if oauth else 'Bearer'
+            response.add_header('WWW-Authenticate', challenge if urlsplit(self.path).path == '/mcp' else 'Session')
+        if code == 429:
+            response.add_header('Retry-After', '60')
+        if (code == 403 and message == 'forbidden' and urlsplit(self.path).path == '/mcp'
+                and self.server.auth and self.server.auth.oauth):
+            response.add_header('WWW-Authenticate', self.server.auth.oauth.service.challenge + ', error="insufficient_scope"')
         if code == 405:
             response.add_header('Allow', allowed_methods(urlsplit(self.path).path))
         self.end_response(response)
@@ -74,6 +83,8 @@ class StatusHandler(httpdis.HttpReqHandler):
         if self.server.auth is not None:
             from httpdis.authentication import AuthenticationDenied
             try:
+                if path in OAUTH_PATHS:
+                    return self.server.auth.oauth.authenticate(self)
                 return (self.server.mcp.authenticate(self) if path == '/mcp'
                         else self.server.auth.authenticate(self))
             except AuthenticationDenied:
@@ -151,7 +162,8 @@ class StatusHandler(httpdis.HttpReqHandler):
         if len(content_types) != 1:
             raise self.req_error(415)
         content_type = content_types[0].lower().split(';', 1)[0].strip()
-        if content_type not in _JSON_CONTENT_TYPES:
+        accepted = (_FORM_CONTENT_TYPE,) if self._path in MACHINE_PATHS else _JSON_CONTENT_TYPES
+        if content_type not in accepted:
             raise self.req_error(415)
         # HTTPdis expects a normalized media type and decodes JSON as UTF-8.
         self.headers.replace_header('Content-Type', content_type)
@@ -170,7 +182,7 @@ class StatusHandler(httpdis.HttpReqHandler):
 
     def parse_payload(self, data, charset):
         try:
-            if self._path == '/mcp':
+            if self._path == '/mcp' or self._path in OAUTH_PATHS:
                 from monit_docker.adapters.mcp_http import strict_json
                 return strict_json(data.decode(charset))
             return json.loads(data.decode(charset))
@@ -182,6 +194,7 @@ class StatusHandler(httpdis.HttpReqHandler):
         methods = allowed_methods(path)
         monitor = self.server.monitor
         hidden = ((path == '/mcp' and self.server.mcp is None)
+                  or (path in OAUTH_PATHS and (self.server.auth is None or self.server.auth.oauth is None))
                   or (path.startswith('/v1/auth/') and path != '/v1/auth/info' and self.server.auth is None)
                   or (path in _AI_PATHS and monitor.incident_assistant is None)
                   or (path in _AUDIT_READ_PATHS and monitor.audit_reader is None)

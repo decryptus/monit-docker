@@ -1,7 +1,7 @@
 """Stateless MCP Streamable HTTP on the existing HTTPdis worker pool.
 
 This endpoint intentionally implements protocol 2025-11-25 and JSON responses,
-not OAuth discovery, SSE sessions or mutation tools.
+not SSE sessions or mutation tools. Optional OAuth is provided by HTTPdis.
 """
 import json
 from threading import Lock
@@ -69,7 +69,12 @@ class McpTransport:
             raise handler.req_error(403, 'origin_rejected')
         if handler.headers.get('Cookie') is not None or urlsplit(handler.path).query:
             raise AuthenticationDenied()
-        identity = self.bearer.authenticate(auth_request(handler))
+        try:
+            identity = self.bearer.authenticate(auth_request(handler))
+        except AuthenticationDenied:
+            if self.auth.oauth is None:
+                raise
+            identity = BearerAuthProvider(self.auth.oauth.service).authenticate(auth_request(handler))
         if not self.reader.available(identity.scopes):
             raise handler.req_error(403, 'forbidden')
         handler.auth_identity = identity

@@ -14,7 +14,7 @@ CLI and opt-in web explanations support French and English. Real-model qualifica
 [SQLite accounts and migration](docs/authentication.md)
 ([guide français](docs/authentication-fr.md)), with web login and a native-session API.
 
-Development: [read-only MCP and API keys](docs/mcp.md)
+Development: [read-only MCP, API keys and optional HTTPdis OAuth](docs/mcp.md)
 ([français](docs/mcp-fr.md)); not included in 2.1.1 or 2.2.0rc1.
 SQLite activation is explicit; the Android release and device testing are deferred.
 

@@ -47,7 +47,7 @@ jobs:
             find /usr/share/nginx/html -type f | sort
             test -z "$(find /usr/share/nginx/html -name AGENTS.md -o -name Dockerfile -o -name test*.py -o -name *.cjs)"'
       - name: Install agent dependencies for proxy integration tests
-        run: python -m pip install -r requirements.txt
+        run: python -m pip install -r requirements.txt -r .github/requirements-oauth.txt
       - name: Test real Nginx authentication and action proxy
         run: |
           python .github/scripts/check-ui-proxy.py
@@ -78,6 +78,7 @@ jobs:
           node ui/tests/journal.cjs
           node ui/tests/incident.cjs
           node ui/tests/auth.cjs
+          node ui/tests/oauth.cjs
           node ui/tests/localization.cjs
           node ui/tests/storage.cjs
       - uses: actions/upload-artifact@v7

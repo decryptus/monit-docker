@@ -294,3 +294,12 @@ DWho and Sonicprobe capabilities were inspected: no applicable MCP server
 exists there. The small product adapter stays here; no generic crypto or
 authentication implementation is duplicated. The official MCP SDK is confined
 to a blocking interoperability test, not a runtime dependency.
+
+
+### OAuth placement
+
+`adapters/oauth_http.py` decodes HTTP and wires `httpdis.oauth` to the existing
+SQLite store. HTTPdis owns protocol, token rotation, resource/account binding and
+revocation; Monit-Docker owns the client registry, read-only scope allowlist and
+localized consent UI. Monitoring services receive only a verified identity and
+scopes. OAuth never injects a Docker action executor or grants access to REST.

@@ -7,6 +7,26 @@ permissions:
   contents: read
 
 jobs:
+  oauth:
+    name: OAuth candidate integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: python -m pip install . -r .github/requirements-oauth.txt
+      - name: Require OAuth and exercise installed application outside checkout
+        env:
+          MONIT_REQUIRE_OAUTH: '1'
+        run: |
+          cd "$(mktemp -d)"
+          python "$GITHUB_WORKSPACE/.github/scripts/check-test-collection.py" --runner unittest "$GITHUB_WORKSPACE/tests"
+          python -m unittest discover -s "$GITHUB_WORKSPACE/tests" -v
+
   mcp-client:
     name: Official MCP client interoperability
     runs-on: ubuntu-latest

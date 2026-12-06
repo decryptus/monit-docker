@@ -6,6 +6,7 @@ import copy
 
 from monit_docker.adapters.auth_http import auth_endpoint
 from monit_docker.adapters.mcp_http import mcp_endpoint, MAX_BODY
+from monit_docker.adapters.oauth_http import oauth_endpoint, METADATA_PATHS, MACHINE_PATHS, SESSION_PATHS
 from urllib.parse import urlsplit
 
 from httpdis import httpdis
@@ -152,7 +153,12 @@ _AUTH_ROUTES = tuple({'name': 'v1/auth/' + name, 'op': methods, 'handler': auth_
                         ('profile', ('GET', 'HEAD', 'POST')), ('devices', ('GET', 'HEAD', 'POST')), ('password', _WRITE_METHODS), ('recover', _WRITE_METHODS),
                         ('tokens', ('GET', 'HEAD', 'POST')), ('sessions', ('GET', 'HEAD', 'POST')), ('users', ('GET', 'HEAD', 'POST'))))
 
-_ROUTES = _AUTH_ROUTES + ({'name': 'mcp', 'op': ('POST', 'GET'), 'handler': mcp_endpoint,
+_OAUTH_ROUTES = tuple({'name': path[1:], 'op': ('GET', 'HEAD') if path in METADATA_PATHS else
+                      (('GET', 'HEAD', 'POST') if path == SESSION_PATHS[2] else ('POST',)),
+                      'handler': oauth_endpoint, 'to_auth': True, 'max_body_size': 8192}
+                     for path in METADATA_PATHS + MACHINE_PATHS + SESSION_PATHS)
+
+_ROUTES = _AUTH_ROUTES + _OAUTH_ROUTES + ({'name': 'mcp', 'op': ('POST', 'GET'), 'handler': mcp_endpoint,
             'to_auth': True, 'max_body_size': MAX_BODY}, {'name': 'v1/ai/preview', 'op': _WRITE_METHODS, 'handler': incident,
             'to_auth': True, 'max_body_size': _ACTION_MAX_BODY_SIZE},
            {'name': 'v1/ai/explain', 'op': _WRITE_METHODS, 'handler': incident,
