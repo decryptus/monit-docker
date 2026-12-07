@@ -111,7 +111,7 @@ responses. It is tested with the official Python MCP SDK 1.26.0. When using API 
 that supports a custom `Authorization: Bearer <key>` header and that protocol.
 Do not put the key in the URL or commit client configuration containing it.
 
-Optional OAuth discovery/authorization is available with the HTTPdis development module below.
+Optional OAuth discovery/authorization uses the HTTPdis 0.8.0 provider described below.
 There is no stdio transport, persistent session, SSE notification, prompt or resource catalog.
 Compatibility with every assistant is not implied: this OAuth profile requires a
 pre-registered public client supporting PKCE S256 and resource indicators.

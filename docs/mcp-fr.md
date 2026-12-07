@@ -111,7 +111,7 @@ sans état de session. L’interopérabilité est testée avec le SDK Python MCP
  officiel 1.26.0. Avec une clé API, le client doit accepter un en-tête personnalisé
 `Authorization: Bearer <clé>`. Ne mettez jamais la clé dans l’URL ou dans Git.
 
-OAuth et sa découverte sont disponibles en option avec le module HTTPdis de développement décrit ci-dessous.
+OAuth et sa découverte sont disponibles en option avec HTTPdis 0.8.0, comme décrit ci-dessous.
 Il n’y a ni transport stdio, ni sessions persistantes, notifications SSE, prompts ou ressources.
 La compatibilité avec tous les assistants n’est pas acquise : ce profil OAuth exige
 un client public préenregistré, PKCE S256 et les indicateurs de ressource.
