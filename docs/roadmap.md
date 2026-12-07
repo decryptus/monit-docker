@@ -1,6 +1,16 @@
 # Roadmap and validation record
 
-## Read-only MCP and API keys — development, 6 December 2026
+## HTTPdis OAuth candidate 2.2.0rc2 — published 7 December 2026
+
+The candidate is distributed on PyPI, Docker Hub and GHCR with the published
+HTTPdis 0.8.0 auth/OAuth dependency. The source update passed every required PR
+check, including the official MCP OAuth flow, proxy/browser checks and upgrade
+scenarios. [The publication workflow](https://github.com/decryptus/monit-docker/actions/runs/47921210525)
+records registry publication and acceptance against the exact published images.
+Stable promotion, live deployment, physical push receipt and real-model quality
+remain separate; stable installation examples retain 2.1.1.
+
+## Read-only MCP and API keys — implemented 6 December 2026
 
 Implemented behind `serve.mcp`: cached status/container tools, optional bounded
 journal reads, per-request scopes and revocation, named expiring credentials,
@@ -8,7 +18,7 @@ owner-only management through web/API/CLI, and FR/EN guides. No write tools or
 Docker access from MCP. The optional OAuth follow-up is described below. The official
 MCP SDK 1.26.0 interoperability fixture is a blocking CI job; permissions,
 transport bounds, account lifecycle, TLS proxy and bilingual web flows are
-covered by the normal suites. Publication/deployment are separate: neither
+covered by the normal suites and distributed in candidate 2.2.0rc2. Neither
 2.1.1 nor the immutable 2.2.0rc1 artifacts contain these additions. Website
 content presents the development status; existing demo and mobile binaries
 remain unchanged until a corresponding release is authorized and qualified.

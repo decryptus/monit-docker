@@ -4,7 +4,7 @@
 — [Release notes and upgrade guidance](docs/release-2.1.1.md).
 
 Storage, MCP and OAuth candidate: [2.2.0rc2 notes](docs/release-2.2.0rc2.md).
-Publication and qualification are pending; stable installation examples remain on 2.1.1.
+Candidate packages and images are published; [publication and exact-image qualification](https://github.com/decryptus/monit-docker/actions/runs/47921210525) track their delivery. Stable installation examples remain on 2.1.1.
 See the [storage guide](docs/storage.md) and [guide français](docs/storage-fr.md).
 
 Optional [incident assistance](docs/incident-ai.md)
