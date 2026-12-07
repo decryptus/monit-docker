@@ -1,7 +1,7 @@
 # MCP en lecture seule et clés API
 
-**Fonction en développement, absente des versions 2.1.1 et 2.2.0rc1.** Utilisez
-une version annonçant explicitement MCP avant d’activer ces options.
+**Fonction incluse dans la candidate 2.2.0rc2, absente de 2.1.1 et 2.2.0rc1.**
+Utilisez l’agent et l’interface 2.2.0rc2 ensemble pour la qualification.
 Voir le [guide anglais](mcp.md) et la [configuration des comptes](authentication-fr.md).
 
 Un assistant compatible peut consulter les données de supervision mises en
@@ -155,13 +155,12 @@ annonce désormais `api_keys` et l’activation de `mcp`.
 
 ## OAuth optionnel avec HTTPdis
 
-OAuth reste désactivé par défaut. Il nécessite le **module OAuth HTTPdis de
-développement**, absent de HTTPdis 0.7.2. Les images et paquets Monit-Docker publiés
-ne contiennent pas encore cette intégration. Pour une installation de développement
-depuis les sources, ajoutez cette révision vérifiée :
+OAuth reste désactivé par défaut. La candidate 2.2.0rc2 exige **HTTPdis 0.8.0 ou
+plus récent**, avec les options `auth,oauth`, dont OAuthlib. Le paquet et l’image
+de l’agent installent ces dépendances. Aucun checkout Git d’HTTPdis n’est nécessaire :
 
 ```sh
-python -m pip install 'HTTPdis[auth,oauth] @ git+https://github.com/decryptus/httpdis.git@816a9ee6a3cea6476d54cc67fc2affc2e90f6901'
+python -m pip install 'monit-docker==2.2.0rc2'
 ```
 
 Créez un registre YAML de clients (sans secret pour ce profil de client public) :

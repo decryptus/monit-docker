@@ -1,7 +1,7 @@
 cryptography>=49.0.0
 bitmath>=1.3.3.1
 docker>=2.7.0
-HTTPdis[auth]>=0.7.1
+HTTPdis[auth,oauth]>=0.8.0
 Mako
 pyOpenSSL>=26.3.0
 PyYAML>=3.10

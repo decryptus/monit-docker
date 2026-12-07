@@ -1,2 +1,2 @@
-# Development HTTPdis module, pinned to the reviewed merge; not a registry release.
-HTTPdis[auth,oauth] @ git+https://github.com/decryptus/httpdis.git@816a9ee6a3cea6476d54cc67fc2affc2e90f6901
+# Exercise the minimum published OAuth provider used by the runtime.
+HTTPdis[auth,oauth]==0.8.0

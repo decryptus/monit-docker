@@ -13,14 +13,15 @@ covered by the normal suites. Publication/deployment are separate: neither
 content presents the development status; existing demo and mobile binaries
 remain unchanged until a corresponding release is authorized and qualified.
 
-## HTTPdis OAuth integration — development
+## HTTPdis OAuth integration — candidate 2.2.0rc2
 
 The reusable provider is merged in HTTPdis #57. Monit-Docker adds explicit
 public-client YAML configuration, read-only MCP resource binding, OAuth discovery,
 PKCE consent, rotating tokens and connected-application revocation in FR/EN.
-The HTTPdis dependency is pinned by commit for development integration checks;
-registry packages and existing Docker images do not contain the new provider.
-Release/version alignment, candidate qualification and deployment remain separate.
+Candidate 2.2.0rc2 requires HTTPdis 0.8.0 with the auth and OAuth extras.
+Integration checks use the exact published minimum instead of a development Git
+commit. Publication, exact-image qualification and deployment remain separate;
+2.1.1 and 2.2.0rc1 do not contain this integration.
 No confidential-client authentication or dynamic registration is claimed.
 
 ## Storage candidate preparation — 5 December 2026
@@ -231,7 +232,7 @@ self-hosted i18next handles presentation, while prompt policy stays in the core.
 
 ## 1.3.3
 
-The agent requires HTTPdis 0.7.1 or later.
+Candidate 2.2.0rc2 requires HTTPdis 0.8.0 or later with auth and OAuth extras.
 
 ## 1.3.2 HTTP transport dependency
 
