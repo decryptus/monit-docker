@@ -4,7 +4,7 @@
 — [Release notes and upgrade guidance](docs/release-2.1.1.md).
 
 Storage candidate: [2.2.0rc1 notes](docs/release-2.2.0rc1.md).
-Publication and qualification are pending; stable installation examples remain on 2.1.1.
+Published as a pre-release; stable qualification is pending and installation examples remain on 2.1.1.
 See the [storage guide](docs/storage.md) and [guide français](docs/storage-fr.md).
 
 Optional [incident assistance](docs/incident-ai.md)
