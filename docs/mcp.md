@@ -1,7 +1,7 @@
 # Read-only MCP and API keys
 
-**Development feature, not included in 2.1.1 or 2.2.0rc1.** Install a release
-that explicitly includes MCP before using these options. See the
+**Included in candidate 2.2.0rc2; not in 2.1.1 or 2.2.0rc1.** Use matching
+2.2.0rc2 agent and UI builds for qualification. See the
 [French guide](mcp-fr.md) and [account setup](authentication.md).
 
 MCP lets a compatible assistant query Monit-Docker's cached monitoring data.
@@ -111,7 +111,7 @@ responses. It is tested with the official Python MCP SDK 1.26.0. When using API 
 that supports a custom `Authorization: Bearer <key>` header and that protocol.
 Do not put the key in the URL or commit client configuration containing it.
 
-Optional OAuth discovery/authorization is available with the HTTPdis development module below.
+Optional OAuth discovery/authorization uses the HTTPdis 0.8.0 provider described below.
 There is no stdio transport, persistent session, SSE notification, prompt or resource catalog.
 Compatibility with every assistant is not implied: this OAuth profile requires a
 pre-registered public client supporting PKCE S256 and resource indicators.
@@ -154,13 +154,12 @@ Existing `/v1/auth/info` now advertises `api_keys` and whether `mcp` is enabled.
 
 ## Optional OAuth through HTTPdis
 
-OAuth is off by default and requires the **development HTTPdis OAuth module**,
-which is not included in HTTPdis 0.7.2. Published Monit-Docker images/packages do
-not yet include this integration. For a development source installation, install
-the reviewed module revision alongside Monit-Docker:
+OAuth is off by default. Candidate 2.2.0rc2 requires **HTTPdis 0.8.0 or later**
+with its `auth,oauth` extras, including OAuthlib. The agent package and image
+install these dependencies. No Git checkout of HTTPdis is required:
 
 ```sh
-python -m pip install 'HTTPdis[auth,oauth] @ git+https://github.com/decryptus/httpdis.git@816a9ee6a3cea6476d54cc67fc2affc2e90f6901'
+python -m pip install 'monit-docker==2.2.0rc2'
 ```
 
 Create a YAML client registry (no client secret for this public-client profile):

@@ -3,8 +3,8 @@
 **Current package and image version: [2.1.1](https://github.com/decryptus/monit-docker/tree/v2.1.1)**
 — [Release notes and upgrade guidance](docs/release-2.1.1.md).
 
-Storage candidate: [2.2.0rc1 notes](docs/release-2.2.0rc1.md).
-Published as a pre-release; stable qualification is pending and installation examples remain on 2.1.1.
+Storage, MCP and OAuth candidate: [2.2.0rc2 notes](docs/release-2.2.0rc2.md).
+Publication and qualification are pending; stable installation examples remain on 2.1.1.
 See the [storage guide](docs/storage.md) and [guide français](docs/storage-fr.md).
 
 Optional [incident assistance](docs/incident-ai.md)
@@ -14,7 +14,7 @@ CLI and opt-in web explanations support French and English. Real-model qualifica
 [SQLite accounts and migration](docs/authentication.md)
 ([guide français](docs/authentication-fr.md)), with web login and a native-session API.
 
-Development: [read-only MCP, API keys and optional HTTPdis OAuth](docs/mcp.md)
+Candidate 2.2.0rc2: [read-only MCP, API keys and optional HTTPdis OAuth](docs/mcp.md)
 ([français](docs/mcp-fr.md)); not included in 2.1.1 or 2.2.0rc1.
 SQLite activation is explicit; the Android release and device testing are deferred.
 

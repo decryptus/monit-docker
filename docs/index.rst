@@ -65,6 +65,7 @@ For installation and the command reference, see the
    configuration-validation
    textual
    release-2.2.0rc1
+   release-2.2.0rc2
    release-2.1.1
    release-2.1.1rc1
    release-2.1.0
