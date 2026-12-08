@@ -4,6 +4,9 @@ updates:
     directories:
       - /
       - /examples/monitoring/redis-webhook
+      - /docs
+      - /ui/branding
+      - /.github
     schedule:
       interval: weekly
     versioning-strategy: increase-if-necessary
