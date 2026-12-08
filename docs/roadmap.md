@@ -24,11 +24,15 @@ commit. Publication, exact-image qualification and deployment remain separate;
 2.1.1 and 2.2.0rc1 do not contain this integration.
 No confidential-client authentication or dynamic registration is claimed.
 
-## Storage candidate preparation — 5 December 2026
+## Storage candidate 2.2.0rc1 — pre-release published 5 December 2026
 
-2.2.0rc1 is prepared for the optional read-only storage module. Publication and
-exact published-image qualification are pending; no field acceptance or live
-rollout is established by this preparation.
+2.2.0rc1, the optional read-only storage module candidate, is published as a
+pre-release on PyPI, Docker Hub, GHCR and GitHub. The automated acceptance
+against the exact published images passed in
+[run 47500675203](https://github.com/decryptus/monit-docker/actions/runs/47500675203).
+The broader qualification required before a stable 2.2.0 (representative
+storage engines, persistent runner failure/recovery/load checks) is pending;
+no field acceptance or live rollout is established by this candidate.
 
 ## Maintenance release 2.1.1 — published 5 December 2026
 
