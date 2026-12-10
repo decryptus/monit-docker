@@ -18,8 +18,9 @@ mandatory PKCE S256, opaque access tokens, rotating refresh tokens and revocatio
 Dynamic client registration, confidential clients and OpenID Connect are not
 supported. Model-provider credentials remain separate.
 
-Publication and exact-image qualification must complete before calling this
-candidate delivered. Stable promotion and live deployment remain separate;
+Candidate packages and images are published on PyPI, Docker Hub and GHCR.
+[Publication and exact-image acceptance evidence](https://github.com/decryptus/monit-docker/actions/runs/47921210525)
+records the delivery checks. Stable promotion and live deployment remain separate;
 earlier candidate evidence does not qualify these new artifacts. Physical mobile
 notification receipt and real-model AI quality are not established by this update.
 
@@ -41,6 +42,8 @@ Voir les guides [MCP](mcp-fr.md) et [stockage](storage-fr.md).
 MCP ne fournit que des lectures des données en cache. OAuth utilise PKCE S256,
 des jetons opaques, leur renouvellement avec rotation et leur révocation.
 L’enregistrement dynamique, les clients confidentiels et OpenID Connect ne sont
-pas pris en charge. La publication et la qualification des images exactes restent
-à vérifier avant d’annoncer la livraison ; elles n’établissent ni déploiement
+pas pris en charge. Les paquets et images de la candidate sont publiés sur
+PyPI, Docker Hub et GHCR. Les [résultats de publication et de qualification des
+images exactes](https://github.com/decryptus/monit-docker/actions/runs/47921210525)
+sont enregistrés dans la chaîne de livraison ; ils n’établissent ni déploiement
 réel, ni réception mobile physique, ni qualité des modèles IA.
