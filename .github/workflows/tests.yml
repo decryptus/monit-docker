@@ -18,6 +18,11 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            .github/requirements-oauth.txt
+            .github/requirements-mcp.txt
       - run: python -m pip install . -r .github/requirements-oauth.txt -r .github/requirements-mcp.txt
       - name: Require OAuth and exercise installed application outside checkout
         env:
@@ -39,6 +44,10 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            .github/requirements-mcp.txt
       - run: python -m pip install . -r .github/requirements-mcp.txt
       - name: Test installed server with official SDK outside checkout
         run: |
@@ -89,6 +98,10 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            setup.py
       - run: python -m pip install '.[textual]'
       - name: Test installed interface outside source checkout
         run: |
