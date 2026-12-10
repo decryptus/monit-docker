@@ -87,6 +87,10 @@ pygments_style = None
 #
 html_theme = 'alabaster'
 
+# Brand assets come from ui/branding, the brand source of truth.
+html_logo = '../ui/branding/logos/monit-docker-logo-320.png'
+html_favicon = '../ui/branding/icons/favicon.ico'
+
 # Theme options are theme-specific and customize the look and feel of a theme
 # further.  For a list of options available for each theme, see the
 # documentation.

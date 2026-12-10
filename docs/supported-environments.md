@@ -12,7 +12,7 @@ milestone.
 | --- | --- | --- |
 | Agent Python | Python **3.10+**; CI tests **3.10 and 3.12** | Full regression suite on Linux; Python 2 and Python below 3.10 are unsupported |
 | Agent operating system | Linux with local persistent storage | Journal/state locking uses `fcntl`; directory sync and no-follow file opens are required; native Windows is unsupported, macOS is not certified |
-| Published agent image | Linux image built from `alpine:latest` | The built image runs the regression suite before publication; the Alpine/Python versions are not pinned, so use the release image digest for exact reproduction |
+| Published agent image | Linux image built from a digest-pinned Alpine base (`alpine@sha256:…` in the `Dockerfile`, shared with the socket-proxy example) | The built image runs the regression suite before publication; the base is updated deliberately, not on every build, and the Python version follows that Alpine base, so use the release image digest for exact reproduction |
 | CPU architecture | CI runner's Linux x86-64 build | Current release workflow does not publish a multi-platform manifest or certify ARM builds |
 | Docker daemon | Linux containers, reachable Docker API and permitted operations | CI exercises a real daemon on `ubuntu-latest`; its exact client/server/API, architecture and cgroup versions are printed in the run logs |
 | Optional Compose examples | Docker Compose v2 (`docker compose`) | Monitoring/UI examples are validated in CI; legacy `docker-compose` v1 is not certified |
@@ -94,5 +94,5 @@ For the published image, record its tag **and digest**, along with the target
 container image, requested checks, cgroup version and relevant filesystem type.
 Do not include tokens, credentials or full private configuration in bug reports.
 The CI logs record the exercised environment; they do not freeze future
-`ubuntu-latest` or `alpine:latest` versions. New platform claims require tests before
+`ubuntu-latest` runner versions. New platform claims require tests before
 they are added to this baseline.
