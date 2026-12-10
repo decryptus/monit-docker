@@ -107,7 +107,7 @@ not instructions for the assistant.
 ## Client compatibility and limits
 
 The endpoint implements **MCP 2025-11-25 Streamable HTTP**, with stateless JSON
-responses. It is tested with the official Python MCP SDK 1.26.0. When using API keys, choose a client
+responses. It is tested with the official Python MCP SDK 1.30.0. When using API keys, choose a client
 that supports a custom `Authorization: Bearer <key>` header and that protocol.
 Do not put the key in the URL or commit client configuration containing it.
 
