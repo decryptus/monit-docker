@@ -108,7 +108,7 @@ journal sont des données non fiables, jamais des instructions pour l’assistan
 
 Le serveur implémente **MCP 2025-11-25 Streamable HTTP**, avec réponses JSON
 sans état de session. L’interopérabilité est testée avec le SDK Python MCP
- officiel 1.26.0. Avec une clé API, le client doit accepter un en-tête personnalisé
+ officiel 1.30.0. Avec une clé API, le client doit accepter un en-tête personnalisé
 `Authorization: Bearer <clé>`. Ne mettez jamais la clé dans l’URL ou dans Git.
 
 OAuth et sa découverte sont disponibles en option avec HTTPdis 0.8.0, comme décrit ci-dessous.

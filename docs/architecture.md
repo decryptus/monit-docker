@@ -8,7 +8,7 @@ used from cron, a local HTTP server, or the explicit terminal interface.
 
 ```mermaid
 flowchart TD
-    CLI["Interfaces: CLI, HTTP, TUI"] --> App["Application services"]
+    CLI["Interfaces: CLI, HTTP, MCP, TUI"] --> App["Application services"]
     App --> Core["Core: cycles, rules, decisions"]
     Core --> Domain["Domain models"]
     Adapters["Docker, YAML, state adapters"] --> Domain

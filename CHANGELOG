@@ -1,4 +1,4 @@
-python-monit-docker (2.2.0rc2) unstable; urgency=medium
+monit-docker (2.2.0rc2) unstable; urgency=medium
 
   * Ship HTTPdis 0.8.0 OAuth extras for the optional read-only MCP integration.
   * Replace the development OAuth Git pin with the published minimum version.

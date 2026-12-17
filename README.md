@@ -1,5 +1,9 @@
 # monit-docker project
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/decryptus/monit-docker/v0.0.63/ui/branding/monit-docker-logo.png" alt="monit-docker logo" width="640">
+</p>
+
 **Current package and image version: [2.1.1](https://github.com/decryptus/monit-docker/tree/v2.1.1)**
 — [Release notes and upgrade guidance](docs/release-2.1.1.md).
 
@@ -17,10 +21,6 @@ CLI and opt-in web explanations support French and English. Real-model qualifica
 Candidate 2.2.0rc2: [read-only MCP, API keys and optional HTTPdis OAuth](docs/mcp.md)
 ([français](docs/mcp-fr.md)); not included in 2.1.1 or 2.2.0rc1.
 SQLite activation is explicit; the Android release and device testing are deferred.
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/decryptus/monit-docker/v0.0.63/ui/branding/monit-docker-logo.png" alt="monit-docker logo" width="640">
-</p>
 
 [![PyPI pyversions](https://img.shields.io/pypi/pyversions/monit-docker.svg)](https://pypi.org/project/monit-docker/)
 [![PyPI version shields.io](https://img.shields.io/pypi/v/monit-docker.svg)](https://pypi.org/project/monit-docker/)
