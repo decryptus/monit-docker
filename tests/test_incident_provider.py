@@ -191,3 +191,51 @@ class IncidentProviderTests(unittest.TestCase):
         for data in ('{"a":1,"a":2}', '{"a":NaN}', '[' * 2000 + ']' * 2000):
             with self.assertRaisesRegex(ExplanationError, 'invalid_json'):
                 decode_json(data)
+
+
+class RoutedProviderTests(unittest.TestCase):
+    def test_existing_adapter_receives_remaining_budget(self):
+        from monit_docker.adapters.incident_ai import RoutedProvider
+        from types import SimpleNamespace
+        seen = []
+
+        def send(url, **options):
+            seen.append(options['timeout'])
+            return completion(provider='ollama')
+
+        class Route:
+            def __init__(self, adapters, order, timeout):
+                self.first = adapters[order[0]]
+
+            def run(self, payload, budget):
+                return SimpleNamespace(value=self.first(payload, 0.5))
+
+        routing = SimpleNamespace(Router=Route, Exhausted=RuntimeError, Unavailable=TimeoutError)
+        model = ChatProvider(dict(provider='ollama', model='fixture', endpoint='http://127.0.0.1/api/chat'),
+                             transport=send)
+        reply = RoutedProvider([model], routing).complete('JSON', {})
+        self.assertEqual(reply['analysis'], analysis())
+        self.assertEqual(seen, [0.5])
+
+    def test_only_timeouts_authorize_fallback(self):
+        from monit_docker.adapters.incident_ai import RoutedProvider
+        from types import SimpleNamespace
+        from unittest.mock import Mock
+        routing = SimpleNamespace(Router=Mock(), Unavailable=TimeoutError)
+        model = Mock()
+        route = RoutedProvider([model], routing)
+        for code in ('provider_http_error', 'invalid_json', 'unsafe_model_output', 'provider_unavailable'):
+            model.complete.side_effect = ExplanationError(code)
+            with self.assertRaisesRegex(ExplanationError, code):
+                route._bind(model)(('JSON', {}), 1)
+        model.complete.side_effect = ExplanationError('provider_timeout')
+        with self.assertRaises(TimeoutError):
+            route._bind(model)(('JSON', {}), 1)
+
+    def test_route_validation_precedes_calls(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'config.yml'
+            for value in ([], 'local', [None], [{}] * 5):
+                path.write_text(json.dumps({'route': value}))
+                with self.assertRaises(ExplanationError):
+                    load_provider(path)
