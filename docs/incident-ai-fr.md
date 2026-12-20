@@ -275,9 +275,8 @@ Les essais avec de vrais modèles sont différés. Le banc d’essai accepte
 
 ## Ordre de secours facultatif
 
-En développement. Cette option exige une version qualifiée de Sonicprobe
-fournissant `sonicprobe.libs.ai`. La version 0.3.67 conserve la configuration
-habituelle à un seul fournisseur. Sans le module, une chaîne est refusée.
+Cette option utilise le routeur de modèles de Sonicprobe à partir de la version 0.3.68.
+Sans le module, une chaîne est refusée.
 Dans un fichier IA privé, le champ unique `route` accepte une liste de un
 à quatre fournisseurs complets au format des exemples précédents. Chaque
 destination est autorisée à recevoir le même aperçu. Pour rester en local,

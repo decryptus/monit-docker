@@ -273,8 +273,7 @@ actual prompt hash and language alongside results.
 
 ## Optional ordered route
 
-Development only. Requires a qualified Sonicprobe build providing
-`sonicprobe.libs.ai`. Version 0.3.67 supports the usual single provider only.
+This option uses the model router in Sonicprobe 0.3.68 or later.
 A route fails closed when the module is absent. In a private AI file the sole
 top-level field `route` accepts one to four complete provider mappings from
 the examples above. Each destination is authorized to receive the same
