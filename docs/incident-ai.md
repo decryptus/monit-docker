@@ -270,3 +270,22 @@ raw values and API error codes stay unchanged. A language instruction cannot
 ensure a particular model's quality; real-model FR/EN review is deferred.
 Run the qualification tool with `--language fr` or `--language en` to record the
 actual prompt hash and language alongside results.
+
+## Optional ordered route
+
+This option uses the model router in Sonicprobe 0.3.68 or later.
+A route fails closed when the module is absent. In a private AI file the sole
+top-level field `route` accepts one to four complete provider mappings from
+the examples above. Each destination is authorized to receive the same
+preview. Use local endpoints exclusively to keep data local.
+
+```yaml
+route:
+  - {provider: ollama, endpoint: "http://127.0.0.1:11434/api/chat", model: first, timeout: 15}
+  - {provider: ollama, endpoint: "http://127.0.0.1:11434/api/chat", model: second, timeout: 15}
+```
+
+Only a transfer timeout permits trying the next entry. HTTP errors, refusals,
+invalid JSON and malformed output stop the request. The route has a shared
+120-second budget. A timed-out request can still incur charges. Usage covers
+only the returned answer. Preview and monitoring do not call any provider.

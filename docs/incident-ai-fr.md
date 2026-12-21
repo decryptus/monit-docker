@@ -272,3 +272,24 @@ Les identifiants, clés JSON, références de preuve, valeurs brutes et codes d�
 restent inchangés. La consigne linguistique ne garantit pas la qualité du modèle.
 Les essais avec de vrais modèles sont différés. Le banc d’essai accepte
 `--language fr` et `--language en` et consigne la langue et l’empreinte du prompt.
+
+## Ordre de secours facultatif
+
+Cette option utilise le routeur de modèles de Sonicprobe à partir de la version 0.3.68.
+Sans le module, une chaîne est refusée.
+Dans un fichier IA privé, le champ unique `route` accepte une liste de un
+à quatre fournisseurs complets au format des exemples précédents. Chaque
+destination est autorisée à recevoir le même aperçu. Pour rester en local,
+utiliser exclusivement des adresses locales.
+
+```yaml
+route:
+  - {provider: ollama, endpoint: "http://127.0.0.1:11434/api/chat", model: first, timeout: 15}
+  - {provider: ollama, endpoint: "http://127.0.0.1:11434/api/chat", model: second, timeout: 15}
+```
+
+Seul un dépassement du délai de transfert permet de passer au suivant.
+Une erreur HTTP, un refus ou une réponse mal formée arrête la demande.
+Le délai cumulé est de 120 secondes. Une tentative expirée peut être facturée.
+Les compteurs couvrent la réponse retenue. L’aperçu et la surveillance
+ne lancent aucun appel.

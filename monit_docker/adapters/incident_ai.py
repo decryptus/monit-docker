@@ -13,6 +13,7 @@ from monit_docker.incident import ExplanationError, json_bytes, MAX_CONTEXT_BYTE
 
 MAX_FILE_BYTES = 2 * 1024 * 1024
 MAX_CONFIG_BYTES = 16384
+MAX_ROUTE_LENGTH = 4
 MAX_RESPONSE_BYTES = 65536
 MAX_HEADER_BYTES = 16384
 MAX_TOKEN_BYTES = 4096
@@ -194,6 +195,15 @@ def load_provider(path):
         config = load_yaml(read_file(path, MAX_CONFIG_BYTES))
     except Exception:
         raise ExplanationError('invalid_provider_configuration') from None
+    if isinstance(config, dict) and set(config) == {'route'}:
+        route = config['route']
+        if not isinstance(route, list) or not 1 <= len(route) <= MAX_ROUTE_LENGTH:
+            raise ExplanationError('invalid_provider_configuration')
+        return RoutedProvider([_provider(path, item) for item in route])
+    return _provider(path, config)
+
+
+def _provider(path, config):
     config = validate_config(config)
     token = None
     if 'api_key_file' in config:
@@ -215,7 +225,7 @@ class ChatProvider:
         if self.config['provider'] == 'anthropic' and token is None:
             raise ExplanationError('api_key_required')
 
-    def complete(self, prompt, context):
+    def complete(self, prompt, context, *, remaining=None):
         messages = [dict(role='system', content=prompt), dict(role='user', content=json_bytes(context).decode())]
         request = dict(model=self.config['model'], messages=messages, stream=False)
         if self.config['provider'] == 'ollama':
@@ -226,7 +236,8 @@ class ChatProvider:
             request.update(response_format=dict(type='json_object'), max_completion_tokens=self.config['max_output_tokens'])
         options = dict(provider='anthropic') if self.config['provider'] == 'anthropic' else {}
         response = self.transport(self.config['endpoint'], payload=request, token=self._token,
-                                  timeout=self.config['timeout'], **options)
+                                  timeout=self.config['timeout'] if remaining is None else min(
+                                      remaining, self.config['timeout']), **options)
         try:
             if self.config['provider'] == 'ollama':
                 if response.get('done') is not True or response.get('done_reason') != 'stop':
@@ -269,3 +280,35 @@ class ChatProvider:
             return dict(analysis=analysis, usage=usage)
         except (TypeError, KeyError, IndexError, AttributeError, ValueError, RecursionError):
             raise ExplanationError('invalid_model_output') from None
+
+
+class RoutedProvider:
+    """An explicit YAML route authorizes each destination. Never discover models."""
+
+    def __init__(self, providers, routing=None):
+        if routing is None:
+            try:
+                from sonicprobe.libs import ai as routing
+            except ImportError:
+                raise ExplanationError('invalid_provider_configuration') from None
+        self.routing = routing
+        adapters = {'model_%d' % i: self._bind(provider) for i, provider in enumerate(providers)}
+        self.router = routing.Router(adapters, list(adapters), timeout=MAX_TIMEOUT)
+
+    def _bind(self, provider):
+        def invoke(payload, remaining):
+            if remaining < 0.001:
+                raise self.routing.Unavailable()
+            try:
+                return provider.complete(*payload, remaining=remaining)
+            except ExplanationError as exc:
+                if exc.reason == 'provider_timeout':
+                    raise self.routing.Unavailable() from None
+                raise
+        return invoke
+
+    def complete(self, prompt, context):
+        try:
+            return self.router.run((prompt, context), budget=MAX_TIMEOUT).value
+        except self.routing.Exhausted:
+            raise ExplanationError('provider_timeout') from None
