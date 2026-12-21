@@ -1,5 +1,16 @@
 # Roadmap and validation record
 
+## Incident assistance ordered route — development, 20 December 2026
+
+Merged in development (PRs #188 and #189): an optional `route` of one to four
+providers in the private AI file, with failover to the next entry only on a
+transfer timeout and a shared 120-second budget. It uses the Sonicprobe 0.3.68
+model router, now the runtime minimum, and fails closed when that router is
+unavailable. Single-provider configuration, previews and credential guards are
+unchanged. Not included in 2.1.1, 2.2.0rc1 or 2.2.0rc2; no package, image or
+demo publication is implied. Real-model qualification remains open.
+See [incident assistance](incident-ai.md#optional-ordered-route).
+
 ## Read-only MCP and API keys — development, 6 December 2026
 
 Implemented behind `serve.mcp`: cached status/container tools, optional bounded
