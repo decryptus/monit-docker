@@ -29,7 +29,8 @@ remain unchanged until a corresponding release is authorized and qualified.
 The reusable provider is merged in HTTPdis #57. Monit-Docker adds explicit
 public-client YAML configuration, read-only MCP resource binding, OAuth discovery,
 PKCE consent, rotating tokens and connected-application revocation in FR/EN.
-Candidate 2.2.0rc2 requires HTTPdis 0.8.0 with the auth and OAuth extras.
+Candidate 2.2.0rc2 requires HTTPdis 0.8.0 with the auth and OAuth extras; the
+development source now requires HTTPdis 0.8.1 (OAuthlib 4.0.1 or later).
 Integration checks use the exact published minimum instead of a development Git
 commit. Publication, exact-image qualification and deployment remain separate;
 2.1.1 and 2.2.0rc1 do not contain this integration.

@@ -111,7 +111,7 @@ sans état de session. L’interopérabilité est testée avec le SDK Python MCP
  officiel 1.30.0. Avec une clé API, le client doit accepter un en-tête personnalisé
 `Authorization: Bearer <clé>`. Ne mettez jamais la clé dans l’URL ou dans Git.
 
-OAuth et sa découverte sont disponibles en option avec HTTPdis 0.8.0, comme décrit ci-dessous.
+OAuth et sa découverte sont disponibles en option avec HTTPdis 0.8.1, comme décrit ci-dessous.
 Il n’y a ni transport stdio, ni sessions persistantes, notifications SSE, prompts ou ressources.
 La compatibilité avec tous les assistants n’est pas acquise : ce profil OAuth exige
 un client public préenregistré, PKCE S256 et les indicateurs de ressource.
@@ -155,8 +155,9 @@ annonce désormais `api_keys` et l’activation de `mcp`.
 
 ## OAuth optionnel avec HTTPdis
 
-OAuth reste désactivé par défaut. La candidate 2.2.0rc2 exige **HTTPdis 0.8.0 ou
-plus récent**, avec les options `auth,oauth`, dont OAuthlib. Le paquet et l’image
+OAuth reste désactivé par défaut. L’agent exige **HTTPdis 0.8.1 ou
+plus récent**, avec les options `auth,oauth`, dont OAuthlib 4.0.1 ou plus récent
+(CVE-2026-49272, PYSEC-2026-4114 ; la candidate 2.2.0rc2 acceptait HTTPdis 0.8.0). Le paquet et l’image
 de l’agent installent ces dépendances. Aucun checkout Git d’HTTPdis n’est nécessaire :
 
 ```sh

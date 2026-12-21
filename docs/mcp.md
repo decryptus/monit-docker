@@ -111,7 +111,7 @@ responses. It is tested with the official Python MCP SDK 1.30.0. When using API 
 that supports a custom `Authorization: Bearer <key>` header and that protocol.
 Do not put the key in the URL or commit client configuration containing it.
 
-Optional OAuth discovery/authorization uses the HTTPdis 0.8.0 provider described below.
+Optional OAuth discovery/authorization uses the HTTPdis 0.8.1 provider described below.
 There is no stdio transport, persistent session, SSE notification, prompt or resource catalog.
 Compatibility with every assistant is not implied: this OAuth profile requires a
 pre-registered public client supporting PKCE S256 and resource indicators.
@@ -154,8 +154,9 @@ Existing `/v1/auth/info` now advertises `api_keys` and whether `mcp` is enabled.
 
 ## Optional OAuth through HTTPdis
 
-OAuth is off by default. Candidate 2.2.0rc2 requires **HTTPdis 0.8.0 or later**
-with its `auth,oauth` extras, including OAuthlib. The agent package and image
+OAuth is off by default. The agent requires **HTTPdis 0.8.1 or later**
+with its `auth,oauth` extras, including OAuthlib 4.0.1 or later (CVE-2026-49272,
+PYSEC-2026-4114; candidate 2.2.0rc2 accepted HTTPdis 0.8.0). The agent package and image
 install these dependencies. No Git checkout of HTTPdis is required:
 
 ```sh
