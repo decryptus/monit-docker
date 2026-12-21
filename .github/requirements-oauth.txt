@@ -1,2 +1,2 @@
 # Exercise the minimum published OAuth provider used by the runtime.
-HTTPdis[auth,oauth]==0.8.0
+HTTPdis[auth,oauth]==0.8.1
