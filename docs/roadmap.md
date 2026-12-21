@@ -1,12 +1,23 @@
 # Roadmap and validation record
 
+## Incident assistance ordered route — development, 20 December 2026
+
+Merged in development (PRs #188 and #189): an optional `route` of one to four
+providers in the private AI file, with failover to the next entry only on a
+transfer timeout and a shared 120-second budget. It uses the Sonicprobe 0.3.68
+model router, now the runtime minimum, and fails closed when that router is
+unavailable. Single-provider configuration, previews and credential guards are
+unchanged. Not included in 2.1.1, 2.2.0rc1 or 2.2.0rc2; no package, image or
+demo publication is implied. Real-model qualification remains open.
+See [incident assistance](incident-ai.md#optional-ordered-route).
+
 ## Read-only MCP and API keys — development, 6 December 2026
 
 Implemented behind `serve.mcp`: cached status/container tools, optional bounded
 journal reads, per-request scopes and revocation, named expiring credentials,
 owner-only management through web/API/CLI, and FR/EN guides. No write tools or
 Docker access from MCP. The optional OAuth follow-up is described below. The official
-MCP SDK 1.26.0 interoperability fixture is a blocking CI job; permissions,
+MCP SDK 1.30.0 interoperability fixture is a blocking CI job; permissions,
 transport bounds, account lifecycle, TLS proxy and bilingual web flows are
 covered by the normal suites. Publication/deployment are separate: neither
 2.1.1 nor the immutable 2.2.0rc1 artifacts contain these additions. Website
@@ -124,7 +135,8 @@ weakening assertions. The candidate images were not rebuilt.
 - [x] Update affected FR/EN guides and qualify the published candidate images.
 - [x] Publish and qualify the stable 2.1.0 packages and images.
 - [ ] Complete the Deploy/SI rollout after restoring the disk-space prerequisite.
-- [ ] Publish the alternating-row follow-up in a separate immutable patch release.
+- [x] Publish the alternating-row follow-up in a separate immutable patch release
+  (delivered in 2.1.1, 5 December 2026).
 
 ### Docker Storage Monitor — development implementation, 5 December 2026
 
@@ -153,7 +165,7 @@ provisioning is performed. See [user guide](storage.md),
 - [ ] Publish the next minor release only after its candidate/upgrade gates and
   applicable publication authorization; update affected website/demo surfaces.
 
-**Not published or deployed.** The proposed release line is 2.2.0; development
+**Published only as the 2.2.0rc1 and 2.2.0rc2 pre-releases; not deployed.** The proposed stable release line is 2.2.0; development
 merges retain existing immutable release metadata. The 2.1.1rc1 maintenance candidate and existing
 fix work remain separate; its immutable tag must exist before this merge. The live demo was read-only checked on 5 December and
 still reports 2.0.3, ready. This does not establish available deployment disk space.
@@ -236,7 +248,7 @@ self-hosted i18next handles presentation, while prompt policy stays in the core.
 
 ## 1.3.3
 
-Candidate 2.2.0rc2 requires HTTPdis 0.8.0 or later with auth and OAuth extras.
+The agent requires HTTPdis 0.7.1 or later.
 
 ## 1.3.2 HTTP transport dependency
 

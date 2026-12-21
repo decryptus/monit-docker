@@ -20,8 +20,8 @@ continues to write to Redis; it does not run this HTTP sender automatically.
 
 From `examples/monitoring`, install the same pinned dependencies used by the Redis
 receiver into a virtual environment (Python 3.12). They include
-[dwho 0.3.61 from PyPI](https://pypi.org/project/dwho/0.3.61/), which provides the
-strict `send()` API:
+[dwho 0.3.70 from PyPI](https://pypi.org/project/dwho/0.3.70/); DWho 0.3.61 or later
+provides the strict `send()` API:
 
 ```sh
 python3.12 -m venv /tmp/monit-dwho-example
