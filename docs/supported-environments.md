@@ -10,7 +10,7 @@ milestone.
 
 | Component | Baseline | Evidence and limits |
 | --- | --- | --- |
-| Agent Python | Python **3.10+**; CI tests **3.10 and 3.12** | Full regression suite on Linux; Python 2 and Python below 3.10 are unsupported |
+| Agent Python | Python **3.11+**; CI tests **3.11, 3.12 and 3.14** | Full regression suite on Linux; Python 2 and Python below 3.11 are unsupported |
 | Agent operating system | Linux with local persistent storage | Journal/state locking uses `fcntl`; directory sync and no-follow file opens are required; native Windows is unsupported, macOS is not certified |
 | Published agent image | Linux image built from a digest-pinned Alpine base (`alpine@sha256:…` in the `Dockerfile`, shared with the socket-proxy example) | The built image runs the regression suite before publication; the base is updated deliberately, not on every build, and the Python version follows that Alpine base, so use the release image digest for exact reproduction |
 | CPU architecture | CI runner's Linux x86-64 build | Current release workflow does not publish a multi-platform manifest or certify ARM builds |
@@ -18,12 +18,14 @@ milestone.
 | Optional Compose examples | Docker Compose v2 (`docker compose`) | Monitoring/UI examples are validated in CI; legacy `docker-compose` v1 is not certified |
 | Optional browser UI | Current browser with JavaScript, fetch and CSS support | Automated desktop/mobile viewport checks use Chromium; mobile layout testing is not a Safari/iOS or Android device certification |
 
-The distribution metadata now declares `Requires-Python: >=3.10`. Older metadata
-incorrectly advertised Python 2.7 and obsolete Python classifiers; that was not a
-working compatibility guarantee. Upgrade the agent interpreter before installing
-0.0.78 on such a host. This does not change the Python requirement of the isolated
-access probe inside a target container, described below. Python releases outside
-the CI matrix are not separately certified just because the installer accepts them.
+The distribution metadata now declares `Requires-Python: >=3.11`; releases from
+0.0.78 to 2.2.0rc2 declared `>=3.10`, and Python 3.10 is no longer tested. Older
+metadata incorrectly advertised Python 2.7 and obsolete Python classifiers; that
+was not a working compatibility guarantee. Upgrade the agent interpreter before
+installing 0.0.78 or later on such a host. This does not change the Python
+requirement of the isolated access probe inside a target container, described
+below. Python releases outside the CI matrix are not separately certified just
+because the installer accepts them.
 
 There is no currently verified minimum Docker Engine release or complete API
 version matrix. The Docker SDK negotiates its connection according to the client
