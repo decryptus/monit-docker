@@ -41,7 +41,7 @@ integration has its own delivery outcome; sending to several destinations is not
 an atomic transaction.
 
 The receiver is built locally. Its `requirements.txt` pins HTTPdis, sonicprobe,
-redis-py, and [dwho 0.3.70 from PyPI](https://pypi.org/project/dwho/0.3.70/).
+redis-py, and [dwho 0.3.71 from PyPI](https://pypi.org/project/dwho/0.3.71/).
 DWho 0.3.61 or later supplies the strict `send()` and Streams APIs. To update an existing
 receiver image after pulling these examples, run from `examples/monitoring`:
 
