@@ -1,6 +1,6 @@
 # Shared terminal presentation
 
-This integration requires the published DWho 0.3.71 or later.
+This integration requires the published DWho 0.3.72 or later.
 
 CLI JSON serialization is delegated to `dwho.cli.write_json` with the existing
 options, streams and exit codes. Business services remain independent of CLI,
