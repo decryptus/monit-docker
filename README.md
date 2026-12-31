@@ -109,7 +109,7 @@ A three-minute tour of Docker monitoring, cron and serve modes, and the web and 
 
 ## <a name="installation"></a>Installation
 
-The agent requires Python **3.10+** (CI tests 3.10 and 3.12) on Linux. See the
+The agent requires Python **3.11+** (CI tests 3.11, 3.12 and 3.14) on Linux. See the
 [supported environments and check prerequisites](docs/supported-environments.md).
 You need a Docker
 daemon accessible to the account running monit-docker. For a local installation:

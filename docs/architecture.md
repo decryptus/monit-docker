@@ -248,7 +248,7 @@ This is not an overall cycle deadline: selection, event history, each
 container/probe and configured actions have separate lifecycles. Client timeouts
 are not absolute deadlines for connection negotiation or slowly arriving headers.
 Configuration remains fixed for each constructed command, without automatic reload.
-Python metadata requires 3.10+; the tested interpreter matrix is documented in
+Python metadata requires 3.11+; the tested interpreter matrix is documented in
 [supported environments](supported-environments.md).
 
 

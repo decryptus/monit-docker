@@ -25,7 +25,7 @@ class DistributionTests(unittest.TestCase):
         (self.root / 'monit_docker/__init__.py').write_text("__version__ = '1.2.3'\n")
         self.write_archives()
 
-    def write_archives(self, wheel_version='1.2.3', source_version='1.2.3', name='monit_docker', requires_python='>=3.10'):
+    def write_archives(self, wheel_version='1.2.3', source_version='1.2.3', name='monit_docker', requires_python='>=3.11'):
         with zipfile.ZipFile(self.root / 'dist/monit_docker-1.2.3-py3-none-any.whl', 'w') as wheel:
             wheel.writestr('monit_docker-1.2.3.dist-info/METADATA',
                           'Metadata-Version: 2.1\nName: %s\nVersion: %s\nRequires-Python: %s\n' % (name, wheel_version, requires_python))
