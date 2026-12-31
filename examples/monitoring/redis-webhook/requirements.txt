@@ -2,4 +2,4 @@
 dwho==0.3.72
 httpdis==0.8.2
 sonicprobe==0.3.69
-redis==5.2.1
+redis==8.2.1
